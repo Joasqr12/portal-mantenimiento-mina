@@ -1,0 +1,361 @@
+/* =========================================
+   ESTILOS GENERALES
+   ========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #111416;
+    color: #eee;
+}
+
+h1,
+h2,
+h3 {
+    margin-top: 0;
+}
+
+h2 {
+    color: #ffc400;
+}
+
+.etiqueta {
+    color: #ffc400;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+
+/* =========================================
+   ENCABEZADO
+   ========================================= */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 6%;
+    border-bottom: 3px solid #ffc400;
+}
+
+
+/* =========================================
+   MENÚ DE NAVEGACIÓN
+   ========================================= */
+
+nav {
+    display: flex;
+    gap: 4px;
+    padding: 0 6%;
+    background: #22272b;
+}
+
+nav a {
+    color: #eee;
+    text-decoration: none;
+    padding: 15px 18px;
+    border-bottom: 3px solid transparent;
+}
+
+nav a:hover,
+nav a.activo {
+    color: #ffc400;
+    border-color: #ffc400;
+}
+
+
+/* =========================================
+   CONTENIDO PRINCIPAL
+   ========================================= */
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 35px 24px;
+    min-height: 72vh;
+}
+
+
+/* =========================================
+   PIE DE PÁGINA
+   ========================================= */
+
+footer {
+    text-align: center;
+    border-top: 1px solid #333;
+    padding: 18px;
+    color: #aaa;
+}
+
+
+/* =========================================
+   BOTONES
+   ========================================= */
+
+button {
+    background: #ffc400;
+    border: 0;
+    padding: 11px 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+.secundario {
+    background: #30353a;
+    color: #fff;
+}
+
+
+/* =========================================
+   PÁGINA DE INICIO - GRID
+   ========================================= */
+
+.inicio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 30px;
+}
+
+.inicio-grid article {
+    background: #252a2e;
+    padding: 22px;
+    border-left: 4px solid #ffc400;
+}
+
+
+/* =========================================
+   FILTROS
+   ========================================= */
+
+.filtros {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+
+/* =========================================
+   CAMPOS DE FORMULARIOS
+   ========================================= */
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #bbb;
+    background: #f4f4f4;
+    color: #222;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid #ffc400;
+    outline-offset: 1px;
+}
+
+
+/* =========================================
+   TABLA DE EQUIPOS
+   ========================================= */
+
+.tabla-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #f5f5f5;
+    color: #222;
+}
+
+th,
+td {
+    padding: 11px;
+    border: 1px solid #ccc;
+    text-align: left;
+}
+
+th {
+    background: #30353a;
+    color: #fff;
+}
+
+
+/* =========================================
+   FORMULARIOS
+   ========================================= */
+
+.formulario {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    background: #252a2e;
+    padding: 22px;
+    margin: 22px 0;
+}
+
+.formulario label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.formulario .ancho {
+    grid-column: 1 / -1;
+}
+
+.formulario button {
+    width: max-content;
+}
+
+.mensaje {
+    color: #ffc400;
+    min-height: 22px;
+}
+
+
+/* =========================================
+   MULTIMEDIA
+   ========================================= */
+
+.media-box {
+    display: flex;
+    gap: 25px;
+    align-items: center;
+    background: #252a2e;
+    padding: 20px;
+}
+
+.media-box img,
+.media-box video {
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+}
+
+.audio-box,
+.video-box {
+    margin-top: 20px;
+    background: #252a2e;
+    padding: 18px;
+}
+
+audio,
+video {
+    width: 100%;
+    max-width: 620px;
+}
+
+
+/* =========================================
+   LOGIN
+   ========================================= */
+
+.login-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+}
+
+.login-box {
+    width: min(420px, 90%);
+    background: #252a2e;
+    border-top: 5px solid #ffc400;
+    padding: 30px;
+}
+
+.login-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 20px 0;
+}
+
+.login-box small {
+    color: #aaa;
+}
+
+
+/* =========================================
+   ANIMACIONES
+   ========================================= */
+
+main section {
+    animation: aparecer 0.5s ease;
+}
+
+@keyframes aparecer {
+
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================
+   TRANSICIONES
+   ========================================= */
+
+nav a,
+button {
+    transition:
+        background-color 0.2s,
+        color 0.2s,
+        transform 0.2s;
+}
+
+
+/* =========================================
+   DISEÑO RESPONSIVE
+   ========================================= */
+
+@media (max-width: 750px) {
+
+    header {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    nav {
+        overflow-x: auto;
+        padding: 0 2%;
+    }
+
+    nav a {
+        padding: 13px 11px;
+    }
+
+    .inicio-grid,
+    .formulario {
+        grid-template-columns: 1fr;
+    }
+
+    .formulario .ancho {
+        grid-column: auto;
+    }
+
+    .filtros,
+    .media-box {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
