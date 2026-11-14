@@ -16,6 +16,9 @@ desktop.ini
 *.rar
 *.zip
 
+# Imágenes que sube el admin desde la página (no van al repositorio)
+img/equipos/subidas/
+
 # Credenciales del hosting (nunca subir)
 .env
 php/conexion_hosting.php
