@@ -1,3 +1,5 @@
+<?php require_once 'php/verificar_sesion.php'; ?>
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -16,9 +18,15 @@
             <h1>Portal de Mantenimiento</h1>
         </div><button id="salir" class="secundario">Cerrar sesión</button>
     </header>
-    <nav><a href="inicio.html" class="activo">INICIO</a><a href="equipos.html" class="">EQUIPOS</a><a
+    <nav><a  href="inicio.html" class="activo">INICIO</a><a href="equipos.html" class="">EQUIPOS</a><a
             href="reportes.html" class="">REPORTES</a><a href="multimedia.html" class="">MULTIMEDIA</a><a
-            href="contacto.html" class="">CONTACTO</a></nav>
+            href="contacto.html" class="">CONTACTO</a>
+              <?php if ($_SESSION['rol'] === 'admin'): ?>
+                     <li><a href="usuarios.php">Usuarios</a></li>
+               <?php endif; ?>
+               <li><a href="php/logout.php">Cerrar sesión</a></li>
+
+            </nav>
     <main>
         <section>
             <h2>Inicio</h2>

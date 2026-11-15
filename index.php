@@ -14,7 +14,8 @@
         <p class="etiqueta">GESTIÓN DE MANTENIMIENTO MINA</p>
         <h1>Inicio de sesión</h1>
         <p>Acceso para personal técnico.</p>
-        <form id="loginForm"><label>Usuario</label>
+        <form action="php/procesar_login.php" method="POST">
+
             <input id="usuario" type="text"
                 required><label>Contraseña</label>
                 <input id="clave" type="password" required>
