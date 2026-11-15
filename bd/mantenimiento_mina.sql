@@ -1,0 +1,59 @@
+CREATE DATABASE IF NOT EXISTS mantenimiento_mina CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE mantenimiento_mina;
+
+-- 1. Tabla usuarios
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    usuario VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    rol ENUM('admin', 'tecnico') NOT NULL DEFAULT 'tecnico',
+    estado ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Tabla equipos
+CREATE TABLE equipos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    codigo VARCHAR(30) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    estado ENUM('operativo', 'mantenimiento', 'fuera_de_servicio') NOT NULL DEFAULT 'operativo',
+    imagen VARCHAR(255) NOT NULL
+);
+
+-- 3. Tabla reportes
+CREATE TABLE reportes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    equipo_id INT NOT NULL,
+    usuario_id INT NOT NULL,
+    titulo VARCHAR(150) NOT NULL,
+    descripcion TEXT NOT NULL,
+    estado ENUM('pendiente', 'en_proceso', 'resuelto') NOT NULL DEFAULT 'pendiente',
+    fecha_reporte TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (equipo_id) REFERENCES equipos(id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+-- 4. Tabla contactos
+CREATE TABLE contactos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    correo VARCHAR(100) NOT NULL,
+    asunto ENUM('Consulta', 'Incidencia', 'Sugerencia') NOT NULL DEFAULT 'Consulta',
+    mensaje TEXT NOT NULL,
+    leido ENUM('si', 'no') NOT NULL DEFAULT 'no',
+    fecha_envio TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Carga inicial: 1 Admin (Usuario: admin | Contraseña: password)
+INSERT INTO usuarios (nombre, usuario, password, rol, estado) VALUES 
+('Administrador General', 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'activo');
+
+-- Carga inicial: 4 Equipos con su imagen (Cambia los nombres si en tu carpeta img/ se llaman distinto)
+INSERT INTO equipos (codigo, nombre, tipo, estado, imagen) VALUES 
+('EQ-001', 'Perforadora Jumbo DD422i', 'Perforación', 'operativo', 'img/equipo1.jpg'),
+('EQ-002', 'Camión Minero CAT 797F', 'Acarreo', 'operativo', 'img/equipo2.jpg'),
+('EQ-003', 'Cargador Frontal Scooptram', 'Carguío', 'mantenimiento', 'img/equipo3.jpg'),
+('EQ-004', 'Excavadora Hidráulica Komatsu', 'Excavación', 'operativo', 'img/equipo4.jpg');
+
