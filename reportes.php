@@ -14,10 +14,10 @@
         <div>
             <p class="etiqueta">APF2 · GESTIÓN DE MANTENIMIENTO MINA</p>
             <h1>Portal de Mantenimiento</h1>
-        </div><button id="salir" class="secundario">Cerrar sesión</button>
+        </div><button type="button" onclick="window.location.href='php/logout.php'" class="btn-logout">Cerrar sesión</button>
     </header>
-    <nav><a href="inicio.html" class="">INICIO</a><a href="equipos.html" class="">EQUIPOS</a><a href="reportes.html"
-            class="activo">REPORTES</a><a href="multimedia.html" class="">MULTIMEDIA</a><a href="contacto.html"
+    <nav><a href="inicio.php" class="">INICIO</a><a href="equipos.php" class="">EQUIPOS</a><a href="reportes.php"
+            class="activo">REPORTES</a><a href="multimedia.php" class="">MULTIMEDIA</a><a href="contacto.php"
             class="">CONTACTO</a></nav>
     <main>
         <section>
