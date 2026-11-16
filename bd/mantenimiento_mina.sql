@@ -18,6 +18,7 @@ CREATE TABLE equipos (
     codigo VARCHAR(30) NOT NULL UNIQUE,
     nombre VARCHAR(100) NOT NULL,
     tipo VARCHAR(50) NOT NULL,
+    ubicacion VARCHAR(100) NOT NULL,
     estado ENUM('operativo', 'mantenimiento', 'fuera_de_servicio') NOT NULL DEFAULT 'operativo',
     imagen VARCHAR(255) NOT NULL
 );
@@ -49,14 +50,14 @@ CREATE TABLE contactos (
     fecha_envio TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Carga inicial: 1 Admin (Usuario: admin | Contraseña: password)
+-- Carga inicial: 1 Admin (usuario: admin; la contraseña se comparte por privado, aquí solo va su hash)
 INSERT INTO usuarios (nombre, usuario, password, rol, estado) VALUES 
-('Administrador General', 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'activo');
+('Administrador General', 'admin', '$2y$10$2XMB8mv7W4MVMv800Fg/7.ekxOfWQp1l3yvvDMj5NgioJP4AgnWKy', 'admin', 'activo');
 
--- Carga inicial: 4 Equipos con su imagen (Cambia los nombres si en tu carpeta img/ se llaman distinto)
-INSERT INTO equipos (codigo, nombre, tipo, estado, imagen) VALUES 
-('EQ-001', 'Perforadora Jumbo DD422i', 'Perforación', 'operativo', 'img/equipo1.jpg'),
-('EQ-002', 'Camión Minero CAT 797F', 'Acarreo', 'operativo', 'img/equipo2.jpg'),
-('EQ-003', 'Cargador Frontal Scooptram', 'Carguío', 'mantenimiento', 'img/equipo3.jpg'),
-('EQ-004', 'Excavadora Hidráulica Komatsu', 'Excavación', 'operativo', 'img/equipo4.jpg');
+-- Carga inicial: 4 Equipos con su imagen (fotos en img/equipos/)
+INSERT INTO equipos (codigo, nombre, tipo, ubicacion, estado, imagen) VALUES
+('EQ-001', 'Perforadora Jumbo DD422i', 'Perforación', 'Nivel 420', 'operativo', 'img/equipos/perforadora-jumbo.jpg'),
+('EQ-002', 'Camión Minero CAT 797F', 'Acarreo', 'Nivel 390', 'operativo', 'img/equipos/camion-cat-797.jpg'),
+('EQ-003', 'Cargador Frontal Scooptram', 'Carguío', 'Nivel 450', 'mantenimiento', 'img/equipos/cargador-scooptram.jpg'),
+('EQ-004', 'Excavadora Hidráulica Komatsu', 'Excavación', 'Nivel 420', 'operativo', 'img/equipos/excavadora-komatsu.jpg');
 

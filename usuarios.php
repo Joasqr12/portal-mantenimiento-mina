@@ -13,11 +13,14 @@ $error = '';
 
 // Crear técnico
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crear'])) {
-    $nombre = trim($_POST['nombre']);
-    $usuario = trim($_POST['usuario']);
-    $password = $_POST['password'];
+    $nombre = trim($_POST['nombre'] ?? '');
+    $usuario = trim($_POST['usuario'] ?? '');
+    $password = $_POST['password'] ?? '';
 
-    if (strlen($password) < 6) {
+    // Validación en el servidor: nombre y usuario no pueden quedar vacíos
+    if ($nombre === '' || $usuario === '') {
+        $error = "Completa el nombre y el usuario.";
+    } elseif (strlen($password) < 6) {
         $error = "La contraseña debe tener mínimo 6 caracteres.";
     } else {
         $check = $pdo->prepare("SELECT id FROM usuarios WHERE usuario = ?");
