@@ -28,7 +28,8 @@ if ($correo === '' || $asunto === '' || $mensaje === '') {
     header('Location: ../contacto.php?error=campos_vacios');
     exit;
 }
-if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+// La columna correo admite hasta 100 caracteres
+if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || mb_strlen($correo) > 100) {
     header('Location: ../contacto.php?error=correo');
     exit;
 }

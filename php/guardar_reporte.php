@@ -37,6 +37,12 @@ if ($equipo_id <= 0 || $titulo === '' || $tipo === '' || $fecha === '' || $hora 
     exit;
 }
 
+// La columna titulo admite hasta 150 caracteres
+if (mb_strlen($titulo) > 150) {
+    header('Location: ../reportes.php?error=titulo');
+    exit;
+}
+
 // Fecha (AAAA-MM-DD) y hora (HH:MM) deben existir de verdad, por ejemplo 2026-02-30 no pasa
 $f = DateTime::createFromFormat('Y-m-d', $fecha);
 $h = DateTime::createFromFormat('H:i', $hora);
