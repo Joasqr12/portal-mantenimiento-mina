@@ -20,6 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crear'])) {
     // Validación en el servidor: nombre y usuario no pueden quedar vacíos
     if ($nombre === '' || $usuario === '') {
         $error = "Completa el nombre y el usuario.";
+    } elseif (mb_strlen($nombre) > 100 || mb_strlen($usuario) > 50) {
+        // Tamaño de las columnas en la BD (con MySQL estricto, pasarse daría un error fatal)
+        $error = "El nombre admite hasta 100 caracteres y el usuario hasta 50.";
     } elseif (strlen($password) < 6) {
         $error = "La contraseña debe tener mínimo 6 caracteres.";
     } else {
@@ -79,10 +82,10 @@ $paginaActual = 'usuarios';
 
             <form method="POST" action="usuarios.php" class="formulario" data-validar>
                 <label>Nombre completo
-                    <input type="text" name="nombre" placeholder="Nombre completo" required>
+                    <input type="text" name="nombre" placeholder="Nombre completo" maxlength="100" required>
                 </label>
                 <label>Usuario
-                    <input type="text" name="usuario" placeholder="Usuario" required>
+                    <input type="text" name="usuario" placeholder="Usuario" maxlength="50" required>
                 </label>
                 <label>Contraseña
                     <input type="password" name="password" placeholder="Mínimo 6 caracteres" minlength="6" required>
