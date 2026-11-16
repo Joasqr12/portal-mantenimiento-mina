@@ -47,61 +47,84 @@ if (isset($_GET['accion']) && isset($_GET['id'])) {
 
 // Listar usuarios
 $usuarios = $pdo->query("SELECT id, nombre, usuario, rol, estado FROM usuarios ORDER BY id DESC")->fetchAll();
+
+// Datos para el menú compartido (php/head.php y php/menu.php)
+$tituloPagina = 'Usuarios';
+$paginaActual = 'usuarios';
 ?>
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-    <meta charset="UTF-8">
-    <title>Gestión de Usuarios</title>
-    <link rel="stylesheet" href="css/estilos.css">
+    <?php include 'php/head.php'; ?>
 </head>
+
 <body>
-    <!-- Pega aquí tu menú de navegación de inicio.php -->
+    <?php include 'php/menu.php'; ?>
 
-    <main>
-        <h2>Administración de Usuarios</h2>
-        <?php if ($mensaje) echo "<p style='color:green;'>$mensaje</p>"; ?>
-        <?php if ($error) echo "<p style='color:red;'>$error</p>"; ?>
+    <main id="contenido">
+        <section>
+            <h2>Administración de usuarios</h2>
 
-        <form method="POST" action="usuarios.php">
-            <input type="text" name="nombre" placeholder="Nombre completo" required>
-            <input type="text" name="usuario" placeholder="Usuario" required>
-            <input type="password" name="password" placeholder="Contraseña (mín. 6 caracteres)" minlength="6" required>
-            <button type="submit" name="crear">Registrar Técnico</button>
-        </form>
+            <!-- Los avisos se muestran como toast (js/comun.js lee data-toast) -->
+            <?php if ($mensaje): ?>
+                <p class="mensaje" data-toast="<?= htmlspecialchars($mensaje) ?>" data-toast-tipo="exito"><?= htmlspecialchars($mensaje) ?></p>
+            <?php endif; ?>
+            <?php if ($error): ?>
+                <p class="mensaje" data-toast="<?= htmlspecialchars($error) ?>" data-toast-tipo="error"><?= htmlspecialchars($error) ?></p>
+            <?php endif; ?>
 
-        <table border="1" cellpadding="8">
-            <thead>
-                <tr>
-                    <th>Nombre</th>
-                    <th>Usuario</th>
-                    <th>Rol</th>
-                    <th>Estado</th>
-                    <th>Acción</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($usuarios as $u): ?>
-                <tr>
-                    <td><?= htmlspecialchars($u['nombre']) ?></td>
-                    <td><?= htmlspecialchars($u['usuario']) ?></td>
-                    <td><?= htmlspecialchars($u['rol']) ?></td>
-                    <td><?= htmlspecialchars($u['estado']) ?></td>
-                    <td>
-                        <?php if ($u['id'] !== $_SESSION['usuario_id']): ?>
-                            <?php if ($u['estado'] === 'activo'): ?>
-                                <a href="usuarios.php?id=<?= $u['id'] ?>&accion=desactivar">Desactivar</a>
-                            <?php else: ?>
-                                <a href="usuarios.php?id=<?= $u['id'] ?>&accion=activar">Activar</a>
-                            <?php endif; ?>
-                        <?php else: ?>
-                            <span>Usuario actual</span>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+            <form method="POST" action="usuarios.php" class="formulario" data-validar>
+                <label>Nombre completo
+                    <input type="text" name="nombre" placeholder="Nombre completo" required>
+                </label>
+                <label>Usuario
+                    <input type="text" name="usuario" placeholder="Usuario" required>
+                </label>
+                <label>Contraseña
+                    <input type="password" name="password" placeholder="Mínimo 6 caracteres" minlength="6" required>
+                </label>
+                <button type="submit" name="crear">Registrar técnico</button>
+            </form>
+
+            <div class="tabla-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Usuario</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($usuarios as $u): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($u['nombre']) ?></td>
+                                <td><?= htmlspecialchars($u['usuario']) ?></td>
+                                <td><?= htmlspecialchars($u['rol']) ?></td>
+                                <td><span class="estado estado-<?= $u['estado'] === 'activo' ? 'activo' : 'inactivo' ?>"><?= htmlspecialchars($u['estado']) ?></span></td>
+                                <td>
+                                    <?php if ($u['id'] !== $_SESSION['usuario_id']): ?>
+                                        <?php if ($u['estado'] === 'activo'): ?>
+                                            <a class="btn secundario" href="usuarios.php?id=<?= $u['id'] ?>&amp;accion=desactivar">Desactivar</a>
+                                        <?php else: ?>
+                                            <a class="btn secundario" href="usuarios.php?id=<?= $u['id'] ?>&amp;accion=activar">Activar</a>
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <span>Usuario actual</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
+
+    <?php include 'php/pie.php'; ?>
 </body>
+
 </html>
