@@ -44,11 +44,22 @@ if (isset($_GET['ok'])) {
         <div>
             <p class="etiqueta">APF2 · GESTIÓN DE MANTENIMIENTO MINA</p>
             <h1>Portal de Mantenimiento</h1>
-        </div><button id="salir" class="secundario">Cerrar sesión</button>
+        </div>
+        <form action="php/logout.php">
+            <button type="submit" class="secundario">Cerrar sesión</button>
+        </form>
     </header>
-    <nav><a href="inicio.html" class="">INICIO</a><a href="equipos.html" class="">EQUIPOS</a><a href="reportes.html"
-            class="activo">REPORTES</a><a href="multimedia.html" class="">MULTIMEDIA</a><a href="contacto.html"
-            class="">CONTACTO</a></nav>
+    <nav>
+        <a href="inicio.php">INICIO</a>
+        <a href="equipos.php">EQUIPOS</a>
+        <a href="reportes.php" class="activo">REPORTES</a>
+        <a href="multimedia.php">MULTIMEDIA</a>
+        <a href="contacto.php">CONTACTO</a>
+        <?php if ($_SESSION['rol'] === 'admin'): ?>
+            <a href="usuarios.php">USUARIOS</a>
+            <a href="mensajes.php">MENSAJES</a>
+        <?php endif; ?>
+    </nav>
     <main>
         <section>
             <h2>Registro de reporte técnico</h2>

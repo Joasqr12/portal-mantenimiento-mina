@@ -8,7 +8,7 @@ formulario.addEventListener('submit', function (e) {
 
   if (usuario === 'admin' && clave === 'admin') {
     sessionStorage.setItem('sesion', 'activa');
-    window.location.href = 'inicio.html';
+    window.location.href = 'inicio.php';
   } else {
     mensaje.textContent = 'Usuario o contraseña incorrectos.';
   }

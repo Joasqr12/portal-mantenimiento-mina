@@ -1,3 +1,5 @@
+<?php require_once 'php/verificar_sesion.php'; ?>
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -14,11 +16,19 @@
         <div>
             <p class="etiqueta">APF2 · GESTIÓN DE MANTENIMIENTO MINA</p>
             <h1>Portal de Mantenimiento</h1>
-        </div><button id="salir" class="secundario">Cerrar sesión</button>
+        </div><button type="button" onclick="window.location.href='php/logout.php'" class="btn-logout">Cerrar sesión</button>
     </header>
-    <nav><a href="inicio.html" class="activo">INICIO</a><a href="equipos.html" class="">EQUIPOS</a><a
-            href="reportes.html" class="">REPORTES</a><a href="multimedia.html" class="">MULTIMEDIA</a><a
-            href="contacto.html" class="">CONTACTO</a></nav>
+    <nav><a  href="inicio.php" class="activo">INICIO</a><a href="equipos.php" class="">EQUIPOS</a><a
+            href="reportes.php" class="">REPORTES</a><a href="multimedia.php" class="">MULTIMEDIA</a><a
+            href="contacto.php" class="">CONTACTO</a>
+            </nav>
+              <?php if ($_SESSION['rol'] === 'admin'): ?>
+                
+                     <li><a href="usuarios.php"class="btn-usuarios">Usuarios</a></li>
+               <?php endif; ?>
+             
+
+            
     <main>
         <section>
             <h2>Inicio</h2>
@@ -37,6 +47,7 @@
                     <h3>Multimedia</h3>
                     <p>Revisa material visual de apoyo para mantenimiento.</p>
                 </article>
+                
             </div>
         </section>
     </main>
