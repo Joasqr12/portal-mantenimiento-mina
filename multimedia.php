@@ -62,9 +62,10 @@ $paginaActual = 'multimedia';
             </div>
 
             <div class="video-box">
-                <h3>Video de revisión preventiva</h3>
+                <h3>Video de taller de mantenimiento</h3>
+                <p>Un taller de reparación explica cómo se fabrican y reparan piezas de equipos.</p>
                 <video controls preload="metadata">
-                    <source src="media/revision_preventiva.mp4" type="video/mp4">
+                    <source src="media/mantenimiento_taller.webm" type="video/webm">
                     Tu navegador no admite la etiqueta video.
                 </video>
             </div>
@@ -73,7 +74,8 @@ $paginaActual = 'multimedia';
                 <h3>Audio de alerta</h3>
                 <p>Ejemplo de una señal de aviso utilizada como recurso multimedia.</p>
                 <audio controls preload="metadata">
-                    <source src="media/alerta_mantenimiento.wav" type="audio/wav">
+                    <source src="media/alarma_mantenimiento.mp3" type="audio/mpeg">
+                    <source src="media/alarma_mantenimiento.ogg" type="audio/ogg">
                     Tu navegador no admite la etiqueta audio.
                 </audio>
             </div>
@@ -99,6 +101,12 @@ $paginaActual = 'multimedia';
                         <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 (dominio público)</a>,
                         <a href="https://commons.wikimedia.org/wiki/File:Komatsu_PC650LC-11_crawler_hydraulic_excavator.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>.
                         Redimensionada.</li>
+                    <li>Video: «3rd MLG Machine Shop Innovation», de Tech. Sgt. Lynette Rolen (Fuerza Aérea de EE. UU.),
+                        dominio público,
+                        <a href="https://commons.wikimedia.org/wiki/File:3rd_MLG_Machine_Shop_Innovation_(996715).webm" target="_blank" rel="noopener">Wikimedia Commons</a>.
+                        Se usa la versión de 480p.</li>
+                    <li>Audio: «Alarm or siren», de stephan, dominio público (PDSounds),
+                        <a href="https://commons.wikimedia.org/wiki/File:Alarm_or_siren.ogg" target="_blank" rel="noopener">Wikimedia Commons</a>.</li>
                     <!-- Si se agrega otra imagen, video o audio: una línea más con autor, sitio y licencia -->
                 </ul>
             </div>
