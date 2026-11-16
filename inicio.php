@@ -1,15 +1,27 @@
 <?php
 require_once 'php/verificar_sesion.php';
+require_once 'php/conexion.php';
+require_once 'php/equipos_funciones.php';
 
 $tituloPagina = 'Inicio';
 $paginaActual = 'inicio';
 $esAdmin = (($_SESSION['rol'] ?? '') === 'admin');
+
+// Contadores de equipos por estado (Integrante 3). Se parte de 0 por si algún estado no tiene equipos.
+$contadores = array_fill_keys(array_keys(ESTADOS_EQUIPO), 0);
+$filas = $pdo->query('SELECT estado, COUNT(*) AS total FROM equipos GROUP BY estado')->fetchAll();
+foreach ($filas as $fila) {
+    $contadores[$fila['estado']] = (int) $fila['total'];
+}
+// Icono de Material Symbols para cada estado
+$iconosEstado = ['operativo' => 'check_circle', 'mantenimiento' => 'build', 'fuera_de_servicio' => 'block'];
 ?>
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <?php include 'php/head.php'; ?>
+    <link rel="stylesheet" href="css/equipos.css">
 </head>
 
 <body>
@@ -21,6 +33,17 @@ $esAdmin = (($_SESSION['rol'] ?? '') === 'admin');
                 <h2>Bienvenido, <?= htmlspecialchars($_SESSION['nombre'] ?? '') ?></h2>
                 <p>Este portal permite consultar equipos, completar reportes técnicos y revisar material de apoyo
                     relacionado con mantenimiento en mina.</p>
+            </div>
+
+            <!-- Resumen de equipos por estado; cada tarjeta abre equipos.php ya filtrado -->
+            <div class="resumen-equipos" role="group" aria-label="Resumen de equipos por estado">
+                <?php foreach (ESTADOS_EQUIPO as $estado => $texto): ?>
+                    <a class="resumen-tarjeta resumen-<?= str_replace('_', '-', $estado) ?>" href="equipos.php?estado=<?= $estado ?>">
+                        <span class="material-symbols-outlined" aria-hidden="true"><?= $iconosEstado[$estado] ?></span>
+                        <strong><?= $contadores[$estado] ?></strong>
+                        <span><?= $texto ?></span>
+                    </a>
+                <?php endforeach; ?>
             </div>
 
             <div class="inicio-grid">

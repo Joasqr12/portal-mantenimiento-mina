@@ -1,0 +1,193 @@
+/* =========================================================
+   equipos.css - Estilos del CRUD de equipos (Integrante 3)
+   Contadores del inicio, botones de la tabla, formulario de foto
+   e historial del modal. Usa las variables de css/estilos.css,
+   así funciona en tema claro y oscuro.
+   ========================================================= */
+
+/* ---------- Contadores de equipos en el inicio ---------- */
+.resumen-equipos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 26px;
+}
+
+.resumen-tarjeta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    align-items: center;
+    padding: 18px 20px;
+    border-radius: var(--radio);
+    border-left: 6px solid var(--borde);
+    background: var(--superficie);
+    color: var(--texto);
+    text-decoration: none;
+    box-shadow: var(--sombra-suave);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.resumen-tarjeta:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-fuerte);
+}
+
+.resumen-tarjeta .material-symbols-outlined {
+    grid-row: span 2;
+    font-size: 2.4rem;
+}
+
+.resumen-tarjeta strong {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 2.2rem;
+    line-height: 1;
+}
+
+.resumen-tarjeta span:last-child {
+    color: var(--texto-suave);
+    font-weight: 600;
+}
+
+/* Mismo código de colores que las etiquetas de estado */
+.resumen-operativo { border-left-color: var(--ok); }
+.resumen-operativo .material-symbols-outlined { color: var(--ok); }
+.resumen-mantenimiento { border-left-color: var(--aviso); }
+.resumen-mantenimiento .material-symbols-outlined { color: var(--amarillo-oscuro); }
+.resumen-fuera-de-servicio { border-left-color: var(--peligro); }
+.resumen-fuera-de-servicio .material-symbols-outlined { color: var(--peligro); }
+
+/* ---------- Botones de la tabla de equipos ---------- */
+.acciones-tabla {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.acciones-tabla form {
+    margin: 0;
+}
+
+.btn-chico {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    gap: 4px;
+}
+
+.btn-chico .material-symbols-outlined {
+    font-size: 1.1rem;
+}
+
+.btn-secundario {
+    background: var(--superficie-alta);
+    color: var(--texto);
+    border: 1px solid var(--borde);
+}
+
+.btn-peligro {
+    background: var(--peligro);
+    color: #fff;
+}
+
+.btn[aria-busy="true"] {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+/* El código del equipo (EQ-001) no se parte en dos líneas */
+#tablaEquipos td:nth-child(2) {
+    white-space: nowrap;
+}
+
+/* ---------- Formulario: foto actual y vista previa ---------- */
+.seccion-formulario {
+    margin-top: 36px;
+}
+
+.acciones-formulario {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.fotos-formulario {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.fotos-formulario figure {
+    margin: 0;
+}
+
+.fotos-formulario figcaption {
+    margin-top: 6px;
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+}
+
+/* ---------- Historial del equipo (modal) ---------- */
+.historial-foto {
+    max-height: 40vh;
+    margin-bottom: 16px;
+}
+
+.historial-ficha {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 0 0 18px;
+}
+
+.historial-ficha dt {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.historial-ficha dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+}
+
+.historial h3 {
+    margin: 0 0 10px;
+}
+
+.historial-lista {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.historial-lista li {
+    padding: 12px 14px;
+    border-radius: var(--radio);
+    border-left: 4px solid var(--amarillo);
+    background: var(--superficie-alta);
+}
+
+.historial-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.historial-meta {
+    margin: 6px 0;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.historial-descripcion {
+    margin: 0;
+    white-space: pre-line;   /* respeta los saltos de línea de la descripción */
+}
