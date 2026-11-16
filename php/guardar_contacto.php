@@ -25,7 +25,7 @@ $asuntos_validos = ['Consulta', 'Incidencia', 'Sugerencia'];
 
 // Validaciones en el servidor
 if ($correo === '' || $asunto === '' || $mensaje === '') {
-    header('Location: ../contacto.php?error=vacios');
+    header('Location: ../contacto.php?error=campos_vacios');
     exit;
 }
 if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
@@ -41,5 +41,5 @@ if (!in_array($asunto, $asuntos_validos, true)) {
 $stmt = $pdo->prepare('INSERT INTO contactos (nombre, correo, asunto, mensaje) VALUES (?, ?, ?, ?)');
 $stmt->execute([$nombre, $correo, $asunto, $mensaje]);
 
-header('Location: ../contacto.php?ok=1');
+header('Location: ../contacto.php?ok=mensaje_enviado');
 exit;

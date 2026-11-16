@@ -33,7 +33,7 @@ $estados_equipo_validos  = ['operativo', 'mantenimiento', 'fuera_de_servicio'];
 // Campos vacíos
 if ($equipo_id <= 0 || $titulo === '' || $tipo === '' || $fecha === '' || $hora === ''
     || $descripcion === '' || $estado_reporte === '' || $estado_equipo === '') {
-    header('Location: ../reportes.php?error=vacios');
+    header('Location: ../reportes.php?error=campos_vacios');
     exit;
 }
 
@@ -72,5 +72,5 @@ try {
     exit;
 }
 
-header('Location: ../reportes.php?ok=1');
+header('Location: ../reportes.php?ok=reporte_guardado');
 exit;

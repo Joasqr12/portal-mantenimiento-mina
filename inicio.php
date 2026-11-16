@@ -1,60 +1,66 @@
-<?php require_once 'php/verificar_sesion.php'; ?>
+<?php
+require_once 'php/verificar_sesion.php';
 
+$tituloPagina = 'Inicio';
+$paginaActual = 'inicio';
+$esAdmin = (($_SESSION['rol'] ?? '') === 'admin');
+?>
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portal web de mantenimiento mina">
-    <title>Inicio - Mantenimiento Mina</title>
-    <link rel="stylesheet" href="css/estilos.css">
+    <?php include 'php/head.php'; ?>
 </head>
 
 <body>
-    <header>
-        <div>
-            <p class="etiqueta">APF2 · GESTIÓN DE MANTENIMIENTO MINA</p>
-            <h1>Portal de Mantenimiento</h1>
-        </div><button type="button" onclick="window.location.href='php/logout.php'" class="btn-logout">Cerrar sesión</button>
-    </header>
-    <nav><a  href="inicio.php" class="activo">INICIO</a><a href="equipos.php" class="">EQUIPOS</a><a
-            href="reportes.php" class="">REPORTES</a><a href="multimedia.php" class="">MULTIMEDIA</a><a
-            href="contacto.php" class="">CONTACTO</a>
-            </nav>
-              <?php if ($_SESSION['rol'] === 'admin'): ?>
-                
-                     <li><a href="usuarios.php"class="btn-usuarios">Usuarios</a></li>
-               <?php endif; ?>
-             
+    <?php include 'php/menu.php'; ?>
 
-            
-    <main>
+    <main id="contenido">
         <section>
-            <h2>Inicio</h2>
-            <p>Este portal permite consultar equipos, completar reportes técnicos y revisar material de apoyo
-                relacionado con mantenimiento en mina.</p>
+            <div class="bienvenida">
+                <h2>Bienvenido, <?= htmlspecialchars($_SESSION['nombre'] ?? '') ?></h2>
+                <p>Este portal permite consultar equipos, completar reportes técnicos y revisar material de apoyo
+                    relacionado con mantenimiento en mina.</p>
+            </div>
+
             <div class="inicio-grid">
                 <article>
+                    <span class="material-symbols-outlined" aria-hidden="true">precision_manufacturing</span>
                     <h3>Equipos</h3>
                     <p>Consulta los equipos registrados y utiliza filtros básicos.</p>
+                    <a href="equipos.php">Ver equipos →</a>
                 </article>
                 <article>
+                    <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
                     <h3>Reportes</h3>
                     <p>Completa un formulario técnico con fecha y hora.</p>
+                    <a href="reportes.php">Registrar reporte →</a>
                 </article>
                 <article>
+                    <span class="material-symbols-outlined" aria-hidden="true">perm_media</span>
                     <h3>Multimedia</h3>
                     <p>Revisa material visual de apoyo para mantenimiento.</p>
+                    <a href="multimedia.php">Ver material →</a>
                 </article>
-                
+                <?php if ($esAdmin): ?>
+                    <article>
+                        <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                        <h3>Mensajes</h3>
+                        <p>Revisa las consultas e incidencias enviadas por el personal.</p>
+                        <a href="mensajes.php">Abrir bandeja →</a>
+                    </article>
+                    <article>
+                        <span class="material-symbols-outlined" aria-hidden="true">group</span>
+                        <h3>Usuarios</h3>
+                        <p>Crea técnicos y activa o desactiva sus cuentas.</p>
+                        <a href="usuarios.php">Gestionar usuarios →</a>
+                    </article>
+                <?php endif; ?>
             </div>
         </section>
     </main>
-    <footer>
-        <p>Proyecto académico · Taller de Programación Web · 2026</p>
-    </footer>
-    <script src="js/comun.js"></script>
+
+    <?php include 'php/pie.php'; ?>
 </body>
 
 </html>

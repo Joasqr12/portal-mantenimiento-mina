@@ -9,12 +9,15 @@ if ($_SESSION['rol'] !== 'admin') {
     exit;
 }
 
+$tituloPagina = 'Mensajes';
+$paginaActual = 'mensajes';
+
 // Marcar un mensaje como leído (llega por POST desde el botón de la tabla)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
     $id = (int) $_POST['id'];
     $stmt = $pdo->prepare("UPDATE contactos SET leido = 'si' WHERE id = ?");
     $stmt->execute([$id]);
-    header('Location: mensajes.php');
+    header('Location: mensajes.php?ok=mensaje_leido');
     exit;
 }
 
@@ -26,33 +29,13 @@ $mensajes = $pdo->query('SELECT id, nombre, correo, asunto, mensaje, leido, fech
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portal web de mantenimiento mina">
-    <title>Mensajes - Mantenimiento Mina</title>
-    <link rel="stylesheet" href="css/estilos.css">
+    <?php include 'php/head.php'; ?>
 </head>
 
 <body>
-    <header>
-        <div>
-            <p class="etiqueta">APF3 · GESTIÓN DE MANTENIMIENTO MINA</p>
-            <h1>Portal de Mantenimiento</h1>
-        </div>
-        <form action="php/logout.php">
-            <button type="submit" class="secundario">Cerrar sesión</button>
-        </form>
-    </header>
-    <nav>
-        <a href="inicio.php">INICIO</a>
-        <a href="equipos.php">EQUIPOS</a>
-        <a href="reportes.php">REPORTES</a>
-        <a href="multimedia.php">MULTIMEDIA</a>
-        <a href="contacto.php">CONTACTO</a>
-        <a href="usuarios.php">USUARIOS</a>
-        <a href="mensajes.php" class="activo">MENSAJES</a>
-    </nav>
-    <main>
+    <?php include 'php/menu.php'; ?>
+
+    <main id="contenido">
         <section>
             <h2>Mensajes de contacto</h2>
 
@@ -98,9 +81,8 @@ $mensajes = $pdo->query('SELECT id, nombre, correo, asunto, mensaje, leido, fech
             <?php endif; ?>
         </section>
     </main>
-    <footer>
-        <p>Proyecto académico · Taller de Programación Web · 2026</p>
-    </footer>
+
+    <?php include 'php/pie.php'; ?>
 </body>
 
 </html>

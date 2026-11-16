@@ -3,6 +3,9 @@
 require_once 'php/verificar_sesion.php';
 require_once 'php/conexion.php';
 
+$tituloPagina = 'Reportes';
+$paginaActual = 'reportes';
+
 // Equipos para el select (salen de la BD, no de una lista fija)
 $equipos = $pdo->query('SELECT id, codigo, nombre FROM equipos ORDER BY nombre')->fetchAll();
 
@@ -14,12 +17,12 @@ $reportes = $pdo->query('SELECT r.fecha, r.hora, r.titulo, r.tipo, r.descripcion
                          JOIN usuarios u ON u.id = r.usuario_id
                          ORDER BY r.fecha DESC, r.hora DESC')->fetchAll();
 
-// Mensajes de éxito o error según lo que devuelve php/guardar_reporte.php
+// Errores que devuelve php/guardar_reporte.php (el éxito lo muestra comun.js con un toast)
 $errores = [
-    'vacios'  => 'Completa todos los campos.',
-    'fecha'   => 'La fecha o la hora no son válidas.',
-    'valores' => 'Hay un valor que no está permitido.',
-    'guardar' => 'No se pudo guardar el reporte. Inténtalo otra vez.',
+    'campos_vacios' => 'Completa todos los campos.',
+    'fecha'         => 'La fecha o la hora no son válidas.',
+    'valores'       => 'Hay un valor que no está permitido.',
+    'guardar'       => 'No se pudo guardar el reporte. Inténtalo otra vez.',
 ];
 $aviso = '';
 if (isset($_GET['ok'])) {
@@ -27,45 +30,24 @@ if (isset($_GET['ok'])) {
 } elseif (isset($_GET['error'], $errores[$_GET['error']])) {
     $aviso = $errores[$_GET['error']];
 }
+$esError = isset($_GET['error']) && $aviso !== '';
 ?>
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portal web de mantenimiento mina">
-    <title>Reportes - Mantenimiento Mina</title>
-    <link rel="stylesheet" href="css/estilos.css">
+    <?php include 'php/head.php'; ?>
 </head>
 
 <body>
-    <header>
-        <div>
-            <p class="etiqueta">APF2 · GESTIÓN DE MANTENIMIENTO MINA</p>
-            <h1>Portal de Mantenimiento</h1>
-        </div>
-        <form action="php/logout.php">
-            <button type="submit" class="secundario">Cerrar sesión</button>
-        </form>
-    </header>
-    <nav>
-        <a href="inicio.php">INICIO</a>
-        <a href="equipos.php">EQUIPOS</a>
-        <a href="reportes.php" class="activo">REPORTES</a>
-        <a href="multimedia.php">MULTIMEDIA</a>
-        <a href="contacto.php">CONTACTO</a>
-        <?php if ($_SESSION['rol'] === 'admin'): ?>
-            <a href="usuarios.php">USUARIOS</a>
-            <a href="mensajes.php">MENSAJES</a>
-        <?php endif; ?>
-    </nav>
-    <main>
+    <?php include 'php/menu.php'; ?>
+
+    <main id="contenido">
         <section>
             <h2>Registro de reporte técnico</h2>
             <p>Técnico: <strong><?= htmlspecialchars($_SESSION['nombre']) ?></strong></p>
 
-            <form id="reporteForm" class="formulario" method="POST" action="php/guardar_reporte.php">
+            <form id="reporteForm" class="formulario" method="POST" action="php/guardar_reporte.php" data-validar>
                 <label>Equipo
                     <select name="equipo_id" required>
                         <option value="">Seleccione</option>
@@ -109,12 +91,16 @@ if (isset($_GET['ok'])) {
                     </select>
                 </label>
                 <label class="ancho">Descripción
-                    <textarea name="descripcion" rows="4" required
+                    <textarea name="descripcion" rows="4" required minlength="10"
                         placeholder="Describa el trabajo realizado"></textarea>
                 </label>
-                <button type="submit">ENVIAR REPORTE</button>
+                <button type="submit">
+                    <span class="material-symbols-outlined" aria-hidden="true">send</span>
+                    ENVIAR REPORTE
+                </button>
             </form>
-            <p id="mensajeReporte" class="mensaje"><?= htmlspecialchars($aviso) ?></p>
+            <!-- Con data-toast, comun.js también muestra el error como notificación -->
+            <p id="mensajeReporte" class="mensaje"<?= $esError ? ' data-toast="' . htmlspecialchars($aviso) . '" data-toast-tipo="error"' : '' ?>><?= htmlspecialchars($aviso) ?></p>
         </section>
 
         <section>
@@ -155,10 +141,8 @@ if (isset($_GET['ok'])) {
             <?php endif; ?>
         </section>
     </main>
-    <footer>
-        <p>Proyecto académico · Taller de Programación Web · 2026</p>
-    </footer>
-    <script src="js/comun.js"></script>
+
+    <?php include 'php/pie.php'; ?>
     <script src="js/reportes.js"></script>
 </body>
 
