@@ -40,7 +40,6 @@ $tituloPagina = 'Login';
 
         <!-- Aquí js/comun.js escribe el error del login (?error=incorrecto, inactivo o vacios) -->
         <p id="mensajeLogin" class="mensaje" role="status"></p>
-        <small>Usuario de prueba: admin · Contraseña: password</small>
     </main>
 
     <script src="js/toast.js"></script>

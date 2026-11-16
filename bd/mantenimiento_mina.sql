@@ -50,9 +50,9 @@ CREATE TABLE contactos (
     fecha_envio TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Carga inicial: 1 Admin (Usuario: admin | Contraseña: password)
+-- Carga inicial: 1 Admin (usuario: admin; la contraseña se comparte por privado, aquí solo va su hash)
 INSERT INTO usuarios (nombre, usuario, password, rol, estado) VALUES 
-('Administrador General', 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'activo');
+('Administrador General', 'admin', '$2y$10$2XMB8mv7W4MVMv800Fg/7.ekxOfWQp1l3yvvDMj5NgioJP4AgnWKy', 'admin', 'activo');
 
 -- Carga inicial: 4 Equipos con su imagen (fotos en img/equipos/)
 INSERT INTO equipos (codigo, nombre, tipo, ubicacion, estado, imagen) VALUES
