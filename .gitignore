@@ -17,7 +17,9 @@ desktop.ini
 *.zip
 
 # Imágenes que sube el admin desde la página (no van al repositorio)
-img/equipos/subidas/
+img/equipos/subidas/*
+# ...menos el .htaccess que impide ejecutar PHP en esa carpeta
+!img/equipos/subidas/.htaccess
 
 # Credenciales del hosting (nunca subir)
 .env

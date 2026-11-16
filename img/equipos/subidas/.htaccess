@@ -1,0 +1,22 @@
+# =========================================================
+# Carpeta de fotos que sube el admin: aquí NUNCA se ejecuta código.
+# Aunque alguien lograra subir un archivo .php, Apache no lo correría.
+# =========================================================
+
+# No mostrar la lista de archivos de la carpeta
+Options -Indexes
+
+# Bloquear cualquier script (php, phtml, phar, cgi, etc.)
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(?i:php[0-9]?|phtml|phar|phps|pht|cgi|pl|py|sh)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+# Además, apagar el motor de PHP cuando PHP corre como módulo de Apache (XAMPP)
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
