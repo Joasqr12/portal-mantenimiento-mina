@@ -1,25 +1,11 @@
-/* =========================================================
-   comun.js - Comportamiento compartido por todas las páginas
-
-   1. Menú hamburguesa (pantallas pequeñas)
-   2. Cambio de tema claro / oscuro
-   3. Mostrar / ocultar contraseña
-   4. Notificaciones que vienen del servidor (?ok=... / ?error=... y data-toast)
-   5. Contador de mensajes sin leer en el menú del admin
-   6. Funciones de ayuda: Portal.claseEstado y Portal.escaparHtml
-
-   Convención para los demás integrantes: después de guardar algo, PHP
-   redirige con una clave y esta página muestra el toast. Ejemplo:
-       header('Location: reportes.php?ok=reporte_guardado');
-       header('Location: contacto.php?error=datos_invalidos');
-   Las claves válidas están en MENSAJES_URL (más abajo).
-   ========================================================= */
+// Codigo que usan todas las paginas: menu hamburguesa, tema claro/oscuro,
+// ver contraseña, avisos que vienen del servidor y contador de mensajes.
+//
+// Para mostrar un aviso despues de guardar, PHP redirige con una clave:
+//   header('Location: reportes.php?ok=reporte_guardado');
+//   header('Location: contacto.php?error=datos_invalidos');
+// Las claves que existen estan en mensajesUrl (mas abajo).
 const Portal = (function () {
-    'use strict';
-
-    /* ---------------------------------------------------------
-       Ayudas reutilizables
-       --------------------------------------------------------- */
 
     // "Fuera de servicio" o "fuera_de_servicio" -> "estado-fuera-de-servicio"
     function claseEstado(estado) {
@@ -30,16 +16,15 @@ const Portal = (function () {
         return 'estado-' + limpio;
     }
 
-    // Convierte texto del usuario en texto seguro para meter dentro de innerHTML
+    // para meter texto del usuario dentro de innerHTML sin riesgo de XSS
     function escaparHtml(texto) {
-        return String(texto).replace(/[&<>"']/g, function (caracter) {
-            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[caracter];
+        const reemplazos = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        return String(texto).replace(/[&<>"']/g, function (c) {
+            return reemplazos[c];
         });
     }
 
-    /* ---------------------------------------------------------
-       1. Menú hamburguesa
-       --------------------------------------------------------- */
+    // menu hamburguesa
     function iniciarMenu() {
         const boton = document.getElementById('btnMenu');
         const menu = document.getElementById('menuPrincipal');
@@ -47,35 +32,32 @@ const Portal = (function () {
             return;
         }
 
-        function alternar(abrir) {
+        function abrirCerrar(abrir) {
             menu.classList.toggle('abierto', abrir);
             boton.setAttribute('aria-expanded', String(abrir));
             boton.querySelector('.material-symbols-outlined').textContent = abrir ? 'close' : 'menu';
         }
 
         boton.addEventListener('click', function () {
-            alternar(!menu.classList.contains('abierto'));
+            abrirCerrar(!menu.classList.contains('abierto'));
         });
 
-        // Esc cierra el menú desplegado
-        document.addEventListener('keydown', function (evento) {
-            if (evento.key === 'Escape' && menu.classList.contains('abierto')) {
-                alternar(false);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && menu.classList.contains('abierto')) {
+                abrirCerrar(false);
                 boton.focus();
             }
         });
 
-        // Si la pantalla vuelve a ser grande, se restablece el menú
-        window.matchMedia('(min-width: 1181px)').addEventListener('change', function (consulta) {
-            if (consulta.matches) {
-                alternar(false);
+        // el 1181 va con el max-width 1180px del css
+        window.matchMedia('(min-width: 1181px)').addEventListener('change', function (m) {
+            if (m.matches) {
+                abrirCerrar(false);
             }
         });
     }
 
-    /* ---------------------------------------------------------
-       2. Tema claro / oscuro (lo aplica js/tema.js al cargar)
-       --------------------------------------------------------- */
+    // boton de tema claro/oscuro (el tema guardado lo aplica tema.js)
     function iniciarTema() {
         const boton = document.getElementById('btnTema');
         if (!boton) {
@@ -85,10 +67,9 @@ const Portal = (function () {
         const icono = boton.querySelector('.material-symbols-outlined');
 
         function actualizarBoton() {
-            const esClaro = raiz.getAttribute('data-tema') === 'claro';
-            // Muestra el icono del tema al que se cambiará
-            icono.textContent = esClaro ? 'dark_mode' : 'light_mode';
-            boton.setAttribute('aria-label', esClaro ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
+            const claro = raiz.getAttribute('data-tema') === 'claro';
+            icono.textContent = claro ? 'dark_mode' : 'light_mode';
+            boton.setAttribute('aria-label', claro ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
         }
 
         boton.addEventListener('click', function () {
@@ -96,8 +77,8 @@ const Portal = (function () {
             raiz.setAttribute('data-tema', nuevo);
             try {
                 localStorage.setItem('tema', nuevo);
-            } catch (error) {
-                /* Sin almacenamiento: el cambio vale solo para esta página. */
+            } catch (e) {
+                // sin localStorage el cambio dura solo en esta pagina
             }
             actualizarBoton();
         });
@@ -105,15 +86,10 @@ const Portal = (function () {
         actualizarBoton();
     }
 
-    /* ---------------------------------------------------------
-       3. Mostrar / ocultar contraseña (botón .ver-clave)
-       --------------------------------------------------------- */
+    // ojito para ver u ocultar la contraseña
     function iniciarVerClave() {
         document.querySelectorAll('.ver-clave').forEach(function (boton) {
             const campo = document.getElementById(boton.dataset.campo);
-            if (!campo) {
-                return;
-            }
             boton.addEventListener('click', function () {
                 const mostrar = campo.type === 'password';
                 campo.type = mostrar ? 'text' : 'password';
@@ -123,13 +99,8 @@ const Portal = (function () {
         });
     }
 
-    /* ---------------------------------------------------------
-       4. Notificaciones que vienen del servidor
-       --------------------------------------------------------- */
-
-    // Claves permitidas en la URL. Solo estos textos se pueden mostrar
-    // (así nadie puede escribir un mensaje falso en la dirección).
-    const MENSAJES_URL = {
+    // Solo se muestran estos textos, asi nadie puede escribir un mensaje falso en la url
+    const mensajesUrl = {
         ok: {
             reporte_guardado: 'Reporte guardado correctamente.',
             mensaje_enviado: 'Mensaje enviado correctamente.',
@@ -151,57 +122,52 @@ const Portal = (function () {
         }
     };
 
-    function mostrarMensajesDeUrl() {
+    function mostrarAvisosDeUrl() {
         const parametros = new URLSearchParams(window.location.search);
         let hubo = false;
 
         ['ok', 'error'].forEach(function (tipo) {
             const clave = parametros.get(tipo);
-            const texto = clave && MENSAJES_URL[tipo][clave];
+            const texto = mensajesUrl[tipo].hasOwnProperty(clave) ? mensajesUrl[tipo][clave] : '';
             if (!texto) {
                 return;
             }
             hubo = true;
             Toast.mostrar(texto, tipo === 'ok' ? 'exito' : 'error');
 
-            // El login también escribe el error dentro de la tarjeta
-            const zonaMensaje = document.getElementById('mensajeLogin');
-            if (zonaMensaje && tipo === 'error') {
-                zonaMensaje.textContent = texto;
+            // en el login el error tambien se escribe dentro de la tarjeta
+            const zona = document.getElementById('mensajeLogin');
+            if (zona && tipo === 'error') {
+                zona.textContent = texto;
             }
         });
 
-        // Limpia la dirección para que al recargar no se repita el aviso
-        if (hubo && window.history.replaceState) {
+        // se limpia la url para que al recargar no salga el aviso otra vez
+        if (hubo) {
             parametros.delete('ok');
             parametros.delete('error');
             const resto = parametros.toString();
-            window.history.replaceState(null, '', window.location.pathname + (resto ? '?' + resto : ''));
+            history.replaceState(null, '', window.location.pathname + (resto ? '?' + resto : ''));
         }
     }
 
-    // Mensajes escritos por PHP en la página: <p data-toast="Texto" data-toast-tipo="exito" hidden>
-    function mostrarToastsDelHtml() {
-        document.querySelectorAll('[data-toast]').forEach(function (elemento) {
-            Toast.mostrar(elemento.dataset.toast, elemento.dataset.toastTipo || 'info');
+    // avisos escritos por PHP en la pagina: <p data-toast="Texto" data-toast-tipo="exito">
+    function mostrarAvisosDelHtml() {
+        document.querySelectorAll('[data-toast]').forEach(function (e) {
+            Toast.mostrar(e.dataset.toast, e.dataset.toastTipo || 'info');
         });
     }
 
-    /* ---------------------------------------------------------
-       5. Contador de mensajes sin leer (solo existe para el admin)
-       --------------------------------------------------------- */
+    // contador de mensajes sin leer (solo existe en el menu del admin)
     function actualizarContadorMensajes() {
         const marcas = document.querySelectorAll('[data-contador-mensajes]');
         if (!marcas.length) {
             return;
         }
 
-        fetch('php/mensajes_no_leidos.php', {
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json' }
-        })
+        fetch('php/mensajes_no_leidos.php', { credentials: 'same-origin' })
             .then(function (respuesta) {
-                return respuesta.ok ? respuesta.json() : Promise.reject(new Error('Sin respuesta'));
+                return respuesta.json();
             })
             .then(function (datos) {
                 const cantidad = Number(datos.no_leidos) || 0;
@@ -212,18 +178,15 @@ const Portal = (function () {
                 });
             })
             .catch(function () {
-                /* Si falla, el contador simplemente no se muestra. */
+                // si falla, el contador no se muestra
             });
     }
 
-    /* ---------------------------------------------------------
-       Arranque
-       --------------------------------------------------------- */
     iniciarMenu();
     iniciarTema();
     iniciarVerClave();
-    mostrarMensajesDeUrl();
-    mostrarToastsDelHtml();
+    mostrarAvisosDeUrl();
+    mostrarAvisosDelHtml();
     actualizarContadorMensajes();
 
     return {
