@@ -1,13 +1,8 @@
-const reporteForm = document.getElementById('reporteForm');
-const mensajeReporte = document.getElementById('mensajeReporte');
+// Pone la fecha y la hora actuales (hora local) como valores iniciales del formulario.
+// El envío lo procesa php/guardar_reporte.php.
 const fecha = document.getElementById('fecha');
 const hora = document.getElementById('hora');
 const ahora = new Date();
-fecha.value = ahora.toISOString().slice(0, 10);
-hora.value = ahora.toTimeString().slice(0, 5);
-reporteForm.addEventListener('submit', function(e) {
-  e.preventDefault();
-  mensajeReporte.textContent = 'Reporte enviado correctamente (simulación).';
-  Toast.exito('Reporte guardado correctamente.');
-  reporteForm.reset();
-});
+const dosDigitos = (n) => String(n).padStart(2, '0');
+fecha.value = ahora.getFullYear() + '-' + dosDigitos(ahora.getMonth() + 1) + '-' + dosDigitos(ahora.getDate());
+hora.value = dosDigitos(ahora.getHours()) + ':' + dosDigitos(ahora.getMinutes());

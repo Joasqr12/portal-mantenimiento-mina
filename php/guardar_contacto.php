@@ -1,0 +1,45 @@
+<?php
+// Procesa el formulario de contacto y lo guarda en la tabla contactos
+session_start();
+require_once 'conexion.php';
+
+// Solo usuarios con sesión iniciada pueden enviar mensajes
+if (!isset($_SESSION['usuario_id'])) {
+    header('Location: ../index.php');
+    exit;
+}
+
+// Solo se acepta el envío por POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../contacto.php');
+    exit;
+}
+
+// El nombre se toma de la sesión, no del formulario
+$nombre  = $_SESSION['nombre'];
+$correo  = trim($_POST['correo'] ?? '');
+$asunto  = trim($_POST['asunto'] ?? '');
+$mensaje = trim($_POST['mensaje'] ?? '');
+
+$asuntos_validos = ['Consulta', 'Incidencia', 'Sugerencia'];
+
+// Validaciones en el servidor
+if ($correo === '' || $asunto === '' || $mensaje === '') {
+    header('Location: ../contacto.php?error=campos_vacios');
+    exit;
+}
+if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+    header('Location: ../contacto.php?error=correo');
+    exit;
+}
+if (!in_array($asunto, $asuntos_validos, true)) {
+    header('Location: ../contacto.php?error=asunto');
+    exit;
+}
+
+// Inserción con consulta preparada (evita inyección SQL)
+$stmt = $pdo->prepare('INSERT INTO contactos (nombre, correo, asunto, mensaje) VALUES (?, ?, ?, ?)');
+$stmt->execute([$nombre, $correo, $asunto, $mensaje]);
+
+header('Location: ../contacto.php?ok=mensaje_enviado');
+exit;
