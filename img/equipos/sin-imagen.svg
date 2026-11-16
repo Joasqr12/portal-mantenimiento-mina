@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Equipo sin imagen disponible">
+  <rect width="640" height="480" fill="#30353a"/>
+  <rect x="24" y="24" width="592" height="432" rx="18" fill="none" stroke="#ffc400" stroke-width="4" stroke-dasharray="14 10"/>
+  <!-- Silueta de un camión minero -->
+  <g fill="#ffc400">
+    <path d="M150 300 L185 190 L370 190 L405 300 Z"/>
+    <path d="M405 300 V225 H448 L490 270 V300 Z"/>
+    <rect x="130" y="296" width="380" height="22" rx="4"/>
+  </g>
+  <path d="M420 238 H444 L470 268 H420 Z" fill="#30353a"/>
+  <g fill="#30353a" stroke="#ffc400" stroke-width="10">
+    <circle cx="215" cy="330" r="32"/>
+    <circle cx="430" cy="330" r="32"/>
+  </g>
+  <text x="320" y="415" fill="#ffffff" font-family="Arial, sans-serif" font-size="30" text-anchor="middle">Sin imagen disponible</text>
+</svg>

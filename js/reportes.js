@@ -8,5 +8,6 @@ hora.value = ahora.toTimeString().slice(0, 5);
 reporteForm.addEventListener('submit', function(e) {
   e.preventDefault();
   mensajeReporte.textContent = 'Reporte enviado correctamente (simulación).';
+  Toast.exito('Reporte guardado correctamente.');
   reporteForm.reset();
 });

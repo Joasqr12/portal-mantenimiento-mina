@@ -19,7 +19,56 @@ Proyecto final del curso **Taller de Programación Web**: portal web para regist
 | `bd-login` | Base de datos MySQL, conexión PDO y login con PHP |
 | `formularios-php` | Formularios de contacto y reportes procesados con PHP |
 | `crud-equipos` | CRUD de equipos y subida al hosting |
-| `diseno-js` | Google Fonts, Font Awesome, menú hamburguesa, modal, validación JS, imágenes |
+| `diseno-js` | Google Fonts, Material Symbols (sin Font Awesome), menú hamburguesa, modal, toast, validación JS, imágenes |
+
+## Cómo usar las piezas de diseño (rama `diseno-js`)
+
+**Estructura de cada página PHP.** El `<head>`, el encabezado con el menú y el pie están en `php/` y se incluyen, así el menú es igual en todas las páginas:
+
+```php
+<?php
+require_once 'php/verificar_sesion.php';
+$tituloPagina = 'Mensajes';      // título de la pestaña
+$paginaActual = 'mensajes';      // marca el enlace activo del menú
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head><?php include 'php/head.php'; ?></head>
+<body>
+    <?php include 'php/menu.php'; ?>
+    <main id="contenido"> ... </main>
+    <?php include 'php/pie.php'; ?>
+    <script src="js/mi_pagina.js"></script>   <!-- scripts propios, después del pie -->
+</body>
+</html>
+```
+
+`php/menu.php` muestra **Mensajes** (con el contador de no leídos) y **Usuarios** solo si `$_SESSION['rol']` es `admin`. Eso es solo visual: cada página de admin debe revisar el rol también en su PHP.
+
+**Avisos (toast) después de guardar.** PHP redirige con una clave y la página muestra el aviso sola:
+
+```php
+header('Location: reportes.php?ok=reporte_guardado');      // aviso verde
+header('Location: contacto.php?error=datos_invalidos');    // aviso rojo
+```
+
+Las claves válidas están en `MENSAJES_URL` dentro de `js/comun.js` (si necesitas una nueva, agrégala ahí). Desde JavaScript: `Toast.exito('Texto')`, `Toast.error('Texto')`.
+
+**Modal.** `Modal.abrir({ titulo: 'Bomba de agua', contenido: nodoOTexto })` y `Modal.abrirImagen(ruta, alt, titulo)`. Un botón con `data-modal-imagen="img/equipos/foto.jpg"` abre la foto grande sin escribir JS (ver `js/equipos.js`).
+
+**Validación en el navegador.** Basta con poner `data-validar` en el `<form>` y usar `required`, `minlength`, `type="email"`, etc. Para subir imágenes:
+
+```html
+<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"
+       data-tipos="image/jpeg,image/png,image/webp" data-max-mb="2" data-vista-previa="#previa">
+<img id="previa" class="vista-previa" alt="Vista previa" hidden>
+```
+
+Esto solo ayuda al usuario: **el servidor siempre debe validar de nuevo**.
+
+**Colores por estado y miniaturas.** `<span class="estado estado-operativo">`, `estado-mantenimiento` o `estado-fuera-de-servicio`. En JS: `Portal.claseEstado('Fuera de servicio')` devuelve la clase. Miniatura en tabla: `<img class="miniatura" ...>`. Para meter texto del usuario en `innerHTML`, usar `Portal.escaparHtml(texto)`.
+
+**Tema claro/oscuro** con el botón de la luna/sol del encabezado (se recuerda en el navegador).
 
 ## Reglas del grupo
 
