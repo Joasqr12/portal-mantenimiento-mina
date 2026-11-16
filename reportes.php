@@ -20,6 +20,7 @@ $reportes = $pdo->query('SELECT r.fecha, r.hora, r.titulo, r.tipo, r.descripcion
 // Errores que devuelve php/guardar_reporte.php (el éxito lo muestra comun.js con un toast)
 $errores = [
     'campos_vacios' => 'Completa todos los campos.',
+    'titulo'        => 'El título no puede superar los 150 caracteres.',
     'fecha'         => 'La fecha o la hora no son válidas.',
     'valores'       => 'Hay un valor que no está permitido.',
     'guardar'       => 'No se pudo guardar el reporte. Inténtalo otra vez.',
