@@ -1,137 +1,69 @@
-/* =========================================================
-   modal.js - Ventana modal reutilizable
-
-   Uso desde cualquier script (por ejemplo el historial de un equipo):
-     Modal.abrir({
-         titulo: 'Bomba de agua',
-         contenido: 'Texto simple',          // texto (seguro) o un nodo del DOM
-         alCerrar: function () { ... }       // opcional
-     });
-     Modal.abrirImagen('img/equipos/bomba.jpg', 'Bomba de agua', 'Bomba de agua');
-     Modal.cerrar();
-
-   Uso declarativo (sin escribir JS): un elemento con data-modal-imagen
-     <button type="button" data-modal-imagen="img/foto.jpg"
-             data-modal-titulo="Título" data-modal-alt="Descripción">...</button>
-
-   Si "contenido" es un string se muestra como texto plano (no HTML),
-   así que es seguro con datos del usuario. Para HTML armado, pasar un nodo.
-   ========================================================= */
+// Ventana modal que se puede usar desde cualquier pagina.
+//   Modal.abrir({ titulo: 'Bomba de agua', contenido: 'texto o un elemento' });
+//   Modal.abrirImagen('img/equipos/foto.jpg', 'descripcion', 'titulo');
+//   Modal.cerrar();
+// Tambien sin JS: <button data-modal-imagen="ruta.jpg" data-modal-titulo="Titulo">
 const Modal = (function () {
-    'use strict';
-
-    // Elementos que pueden recibir el foco dentro del modal
-    const ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
     let fondo = null;
     let titulo = null;
     let cuerpo = null;
     let botonCerrar = null;
-    let elementoPrevio = null;   // elemento que tenía el foco antes de abrir
-    let alCerrarCallback = null;
+    let elementoAnterior = null;   // para devolver el foco al cerrar
 
-    // Crea la estructura del modal una sola vez
+    // se crea la primera vez que se abre
     function crear() {
-        if (fondo) {
-            return;
-        }
-
         fondo = document.createElement('div');
         fondo.className = 'modal-fondo';
         fondo.hidden = true;
-
-        const dialogo = document.createElement('div');
-        dialogo.className = 'modal';
-        dialogo.setAttribute('role', 'dialog');
-        dialogo.setAttribute('aria-modal', 'true');
-        dialogo.setAttribute('aria-labelledby', 'modalTitulo');
-
-        const cabecera = document.createElement('div');
-        cabecera.className = 'modal-cabecera';
-
-        titulo = document.createElement('h2');
-        titulo.id = 'modalTitulo';
-
-        botonCerrar = document.createElement('button');
-        botonCerrar.type = 'button';
-        botonCerrar.className = 'btn-icono';
-        botonCerrar.setAttribute('aria-label', 'Cerrar ventana');
-        botonCerrar.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
-
-        cuerpo = document.createElement('div');
-        cuerpo.className = 'modal-cuerpo';
-
-        cabecera.appendChild(titulo);
-        cabecera.appendChild(botonCerrar);
-        dialogo.appendChild(cabecera);
-        dialogo.appendChild(cuerpo);
-        fondo.appendChild(dialogo);
+        fondo.innerHTML =
+            '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">' +
+            '<div class="modal-cabecera"><h2 id="modalTitulo"></h2>' +
+            '<button type="button" class="btn-icono" aria-label="Cerrar ventana">' +
+            '<span class="material-symbols-outlined">close</span></button></div>' +
+            '<div class="modal-cuerpo"></div></div>';
         document.body.appendChild(fondo);
 
-        botonCerrar.addEventListener('click', cerrar);
+        titulo = fondo.querySelector('h2');
+        cuerpo = fondo.querySelector('.modal-cuerpo');
+        botonCerrar = fondo.querySelector('button');
 
-        // Clic en el fondo oscuro (fuera del cuadro) cierra el modal
-        fondo.addEventListener('click', function (evento) {
-            if (evento.target === fondo) {
+        botonCerrar.addEventListener('click', cerrar);
+        // clic fuera de la ventana
+        fondo.addEventListener('click', function (e) {
+            if (e.target === fondo) {
                 cerrar();
             }
         });
     }
 
-    // Esc cierra; Tab se queda dentro del modal (trampa de foco)
-    function manejarTeclado(evento) {
-        if (!fondo || fondo.hidden) {
-            return;
-        }
-        if (evento.key === 'Escape') {
-            cerrar();
-            return;
-        }
-        if (evento.key === 'Tab') {
-            const lista = fondo.querySelectorAll(ENFOCABLES);
-            if (!lista.length) {
-                return;
-            }
-            const primero = lista[0];
-            const ultimo = lista[lista.length - 1];
-            if (evento.shiftKey && document.activeElement === primero) {
-                evento.preventDefault();
-                ultimo.focus();
-            } else if (!evento.shiftKey && document.activeElement === ultimo) {
-                evento.preventDefault();
-                primero.focus();
-            }
-        }
-    }
-
     function abrir(opciones) {
-        crear();
-        opciones = opciones || {};
-
+        if (!fondo) {
+            crear();
+        }
         titulo.textContent = opciones.titulo || '';
         cuerpo.textContent = '';
+
+        // si es texto se muestra como texto, si es un elemento se agrega tal cual
         if (opciones.contenido instanceof Node) {
             cuerpo.appendChild(opciones.contenido);
         } else if (opciones.contenido) {
             const parrafo = document.createElement('p');
-            parrafo.textContent = String(opciones.contenido);
+            parrafo.textContent = opciones.contenido;
             cuerpo.appendChild(parrafo);
         }
 
-        alCerrarCallback = typeof opciones.alCerrar === 'function' ? opciones.alCerrar : null;
-        elementoPrevio = document.activeElement;
+        elementoAnterior = document.activeElement;
         fondo.hidden = false;
         document.body.classList.add('modal-abierto');
         botonCerrar.focus();
     }
 
-    // Atajo: modal con una imagen grande
-    function abrirImagen(ruta, textoAlternativo, tituloModal) {
+    function abrirImagen(ruta, alt, tituloModal) {
         const imagen = document.createElement('img');
         imagen.className = 'modal-imagen';
         imagen.src = ruta;
-        imagen.alt = textoAlternativo || tituloModal || '';
-        abrir({ titulo: tituloModal || textoAlternativo || 'Imagen', contenido: imagen });
+        imagen.alt = alt || '';
+        abrir({ titulo: tituloModal || alt || 'Imagen', contenido: imagen });
     }
 
     function cerrar() {
@@ -141,34 +73,44 @@ const Modal = (function () {
         fondo.hidden = true;
         cuerpo.textContent = '';
         document.body.classList.remove('modal-abierto');
-
-        if (elementoPrevio && typeof elementoPrevio.focus === 'function') {
-            elementoPrevio.focus();
-        }
-        if (alCerrarCallback) {
-            const funcion = alCerrarCallback;
-            alCerrarCallback = null;
-            funcion();
+        if (elementoAnterior) {
+            elementoAnterior.focus();
         }
     }
 
-    document.addEventListener('keydown', manejarTeclado);
-
-    // Uso declarativo con data-modal-imagen
-    document.addEventListener('click', function (evento) {
-        const disparador = evento.target.closest('[data-modal-imagen]');
-        if (!disparador) {
+    document.addEventListener('keydown', function (e) {
+        if (!fondo || fondo.hidden) {
             return;
         }
-        evento.preventDefault();
-        const imagenInterna = disparador.querySelector('img');
-        const alt = disparador.dataset.modalAlt || (imagenInterna ? imagenInterna.alt : '');
-        abrirImagen(disparador.dataset.modalImagen, alt, disparador.dataset.modalTitulo || alt);
+        if (e.key === 'Escape') {
+            cerrar();
+        }
+        // con Tab el foco se queda dentro del modal
+        if (e.key === 'Tab') {
+            const lista = fondo.querySelectorAll('button, a[href], input, select, textarea');
+            const primero = lista[0];
+            const ultimo = lista[lista.length - 1];
+            if (e.shiftKey && document.activeElement === primero) {
+                e.preventDefault();
+                ultimo.focus();
+            } else if (!e.shiftKey && document.activeElement === ultimo) {
+                e.preventDefault();
+                primero.focus();
+            }
+        }
     });
 
-    return {
-        abrir: abrir,
-        abrirImagen: abrirImagen,
-        cerrar: cerrar
-    };
+    // botones con data-modal-imagen
+    document.addEventListener('click', function (e) {
+        const boton = e.target.closest('[data-modal-imagen]');
+        if (!boton) {
+            return;
+        }
+        e.preventDefault();
+        const img = boton.querySelector('img');
+        const alt = boton.dataset.modalAlt || (img ? img.alt : '');
+        abrirImagen(boton.dataset.modalImagen, alt, boton.dataset.modalTitulo || alt);
+    });
+
+    return { abrir: abrir, abrirImagen: abrirImagen, cerrar: cerrar };
 })();

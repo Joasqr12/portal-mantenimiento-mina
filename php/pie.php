@@ -1,9 +1,6 @@
 <?php
-/* =========================================================
-   pie.php - Pie de página y scripts comunes de todas las páginas.
-   Se incluye al final del <body>. Los scripts propios de cada página
-   (js/equipos.js, etc.) se cargan DESPUÉS de este include.
-   ========================================================= */
+// Pie de pagina y scripts comunes. Va al final del <body>.
+// Los scripts de cada pagina (js/equipos.js, etc.) se cargan despues de este include.
 ?>
 <footer>
     <p>Proyecto académico · Taller de Programación Web · 2026</p>

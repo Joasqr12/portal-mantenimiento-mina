@@ -1,14 +1,8 @@
 <?php
-/* =========================================================
-   menu.php - Encabezado y menú de navegación de TODAS las páginas
-   (así el menú se escribe una sola vez y siempre aparece igual).
-
-   Antes de incluirlo, la página define:  $paginaActual = 'equipos';
-   Valores: inicio, equipos, reportes, multimedia, contacto, mensajes, usuarios
-
-   "Mensajes" y "Usuarios" solo se muestran al admin. Esto es solo la parte
-   visual: cada página admin debe revisar el rol también en su propio PHP.
-   ========================================================= */
+// Encabezado y menu de todas las paginas (se escribe una sola vez aqui).
+// Antes de incluirlo, la pagina define:  $paginaActual = 'equipos';
+// Mensajes y Usuarios solo se ven si el rol es admin. Eso es solo visual,
+// cada pagina de admin debe revisar el rol tambien en su propio PHP.
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -17,13 +11,13 @@ $paginaActual  = $paginaActual ?? '';
 $esAdmin       = (($_SESSION['rol'] ?? '') === 'admin');
 $nombreUsuario = $_SESSION['nombre'] ?? 'Invitado';
 
-// clave => [archivo, icono de Material Symbols, texto del menú]
+// clave => [archivo, icono, texto]
 $opcionesMenu = [
-    'inicio'     => ['inicio.php',     'home',        'INICIO'],
+    'inicio'     => ['inicio.php',     'home',                    'INICIO'],
     'equipos'    => ['equipos.php',    'precision_manufacturing', 'EQUIPOS'],
-    'reportes'   => ['reportes.php',   'assignment',  'REPORTES'],
-    'multimedia' => ['multimedia.php', 'perm_media',  'MULTIMEDIA'],
-    'contacto'   => ['contacto.php',   'contact_support', 'CONTACTO'],
+    'reportes'   => ['reportes.php',   'assignment',              'REPORTES'],
+    'multimedia' => ['multimedia.php', 'perm_media',              'MULTIMEDIA'],
+    'contacto'   => ['contacto.php',   'contact_support',         'CONTACTO'],
 ];
 if ($esAdmin) {
     $opcionesMenu['mensajes'] = ['mensajes.php', 'mail',  'MENSAJES'];
