@@ -19,6 +19,19 @@ $options = [
     PDO::ATTR_EMULATE_PREPARES   => false,
 ];
 
+// Si una consulta falla y ninguna página atrapa el error, en vez del "Fatal error"
+// (que muestra rutas y SQL) se ve un aviso simple. El detalle queda en el log de PHP.
+set_exception_handler(function ($e) {
+    error_log($e);
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+    // Los archivos de la carpeta php/ necesitan subir un nivel para llegar a inicio.php
+    $inicio = basename(dirname($_SERVER['SCRIPT_NAME'])) === 'php' ? '../inicio.php' : 'inicio.php';
+    echo '<p>Ocurrió un problema inesperado. Inténtalo de nuevo en un momento. '
+       . '<a href="' . $inicio . '">Volver al inicio</a></p>';
+});
+
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (\PDOException $e) {
