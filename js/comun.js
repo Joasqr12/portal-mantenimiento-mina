@@ -108,6 +108,8 @@ const Portal = (function () {
             mensaje_leido: 'Mensaje marcado como leído.',
             mensaje_eliminado: 'Mensaje eliminado.',
             mensaje_respondido: 'Respuesta enviada.',
+            reserva_guardada: 'Reserva solicitada. Queda pendiente de aprobación.',
+            reserva_actualizada: 'Reserva actualizada.',
             usuario_creado: 'Técnico creado con éxito.',
             usuario_actualizado: 'Usuario actualizado.',
             equipo_guardado: 'Equipo guardado correctamente.',

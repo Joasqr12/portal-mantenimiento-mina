@@ -43,6 +43,9 @@ $ultimosReportes = $pdo->query('SELECT r.fecha, r.titulo, r.estado, e.nombre AS 
                                 JOIN equipos e ON e.id = r.equipo_id
                                 ORDER BY r.fecha DESC, r.hora DESC, r.id DESC
                                 LIMIT 5')->fetchAll();
+
+// Reservas que el admin todavía tiene que aprobar o rechazar
+$reservasPendientes = (int) $pdo->query("SELECT COUNT(*) FROM reservas WHERE estado = 'pendiente'")->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -139,6 +142,16 @@ $ultimosReportes = $pdo->query('SELECT r.fecha, r.titulo, r.estado, e.nombre AS 
                     <h3>Reportes</h3>
                     <p>Completa un formulario técnico con fecha y hora.</p>
                     <a href="reportes.php">Registrar reporte →</a>
+                </article>
+                <article>
+                    <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+                    <h3>Reservas</h3>
+                    <p>Reserva maquinaria por fecha y hora.
+                        <?php if ($esAdmin): ?>
+                            <strong><?= $reservasPendientes ?></strong> pendiente(s) de aprobar.
+                        <?php endif; ?>
+                    </p>
+                    <a href="reservas.php<?= $esAdmin ? '?f_estado=pendiente' : '' ?>">Ir a reservas →</a>
                 </article>
                 <article>
                     <span class="material-symbols-outlined" aria-hidden="true">perm_media</span>

@@ -17,6 +17,7 @@ $opcionesMenu = [
     'equipos'    => ['equipos.php',    'precision_manufacturing', 'EQUIPOS'],
     'reportes'   => ['reportes.php',   'assignment',              'REPORTES'],
     'multimedia' => ['multimedia.php', 'perm_media',              'MULTIMEDIA'],
+    'reservas'   => ['reservas.php',   'event_available',         'RESERVAS'],
     'contacto'   => ['contacto.php',   'contact_support',         'CONTACTO'],
 ];
 if ($esAdmin) {

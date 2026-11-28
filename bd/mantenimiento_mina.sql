@@ -56,6 +56,21 @@ CREATE TABLE contactos (
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
 );
 
+-- 5. Tabla reservas (reserva de maquinaria por fecha y hora; la aprueba el admin)
+CREATE TABLE reservas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    equipo_id INT NOT NULL,
+    usuario_id INT NOT NULL,
+    fecha_inicio DATETIME NOT NULL,
+    fecha_fin DATETIME NOT NULL,
+    motivo VARCHAR(255) NOT NULL,
+    estado ENUM('pendiente', 'aprobada', 'rechazada', 'cancelada') NOT NULL DEFAULT 'pendiente',
+    comentario_admin VARCHAR(255) NULL,
+    fecha_solicitud TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (equipo_id) REFERENCES equipos(id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
 -- Carga inicial: 1 Admin (usuario: admin; la contraseña se comparte por privado, aquí solo va su hash)
 INSERT INTO usuarios (nombre, usuario, password, rol, estado) VALUES 
 ('Administrador General', 'admin', '$2y$10$2XMB8mv7W4MVMv800Fg/7.ekxOfWQp1l3yvvDMj5NgioJP4AgnWKy', 'admin', 'activo');
