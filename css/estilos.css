@@ -1137,6 +1137,53 @@ body.modal-abierto {
     color: var(--texto-gris);
 }
 
+/* ---------- Respuestas a mensajes (mensajes.php y contacto.php) ---------- */
+
+.respuesta-admin {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--amarillo);
+    border-radius: 6px;
+    background: var(--panel-claro);
+}
+
+.respuesta-admin small {
+    color: var(--texto-gris);
+}
+
+.respuesta-admin p {
+    margin: 4px 0 0;
+}
+
+.responder {
+    margin-top: 10px;
+}
+
+/* el botón "Responder" es el <summary>: se quita el triangulito */
+.responder summary {
+    list-style: none;
+    width: fit-content;
+}
+
+.responder summary::-webkit-details-marker {
+    display: none;
+}
+
+.responder form {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.responder form button {
+    justify-self: start;
+}
+
+.sin-respuesta {
+    color: var(--texto-gris);
+    font-style: italic;
+}
+
 /* ---------- Paginación (php/paginacion.php) ---------- */
 
 .paginacion {

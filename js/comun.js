@@ -107,6 +107,7 @@ const Portal = (function () {
             mensaje_enviado: 'Mensaje enviado correctamente.',
             mensaje_leido: 'Mensaje marcado como leído.',
             mensaje_eliminado: 'Mensaje eliminado.',
+            mensaje_respondido: 'Respuesta enviada.',
             usuario_creado: 'Técnico creado con éxito.',
             usuario_actualizado: 'Usuario actualizado.',
             equipo_guardado: 'Equipo guardado correctamente.',

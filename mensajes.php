@@ -30,6 +30,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'elimi
     exit;
 }
 
+// Responder un mensaje dentro del portal: la respuesta se guarda en la BD
+// y quien lo envió la ve en contacto.php ("Mis mensajes")
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'responder') {
+    if (!tokenValido($_POST['token'] ?? null)) {
+        header('Location: mensajes.php?error=sin_permiso');
+        exit;
+    }
+    $id = (int) ($_POST['id'] ?? 0);
+    $respuesta = trim($_POST['respuesta'] ?? '');
+
+    // La respuesta no puede ir vacía ni ser enorme
+    if ($respuesta === '' || mb_strlen($respuesta) > 2000) {
+        header('Location: mensajes.php?error=datos_invalidos');
+        exit;
+    }
+
+    // Al responder, el mensaje también queda como leído
+    $stmt = $pdo->prepare("UPDATE contactos SET respuesta = ?, fecha_respuesta = NOW(), leido = 'si' WHERE id = ?");
+    $stmt->execute([$respuesta, $id]);
+    header('Location: mensajes.php?ok=mensaje_respondido');
+    exit;
+}
+
 // Marcar un mensaje como leído (llega por POST desde el botón de la tabla)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
     $id = (int) $_POST['id'];
@@ -55,7 +78,7 @@ $urlPaginas = 'mensajes.php?';   // php/paginacion.php le agrega pagina=N
 
 // Listar los mensajes del más reciente al más antiguo, solo los de esta página.
 // LIMIT y OFFSET son enteros calculados aquí, por eso van directo en el SQL
-$mensajes = $pdo->query("SELECT id, nombre, correo, asunto, mensaje, leido, fecha_envio
+$mensajes = $pdo->query("SELECT id, nombre, correo, asunto, mensaje, leido, fecha_envio, respuesta, fecha_respuesta
                          FROM contactos ORDER BY fecha_envio DESC, id DESC
                          LIMIT $porPagina OFFSET $offset")->fetchAll();
 ?>
@@ -99,7 +122,36 @@ $mensajes = $pdo->query("SELECT id, nombre, correo, asunto, mensaje, leido, fech
                                     <td><?= htmlspecialchars($m['nombre']) ?></td>
                                     <td><?= htmlspecialchars($m['correo']) ?></td>
                                     <td><?= htmlspecialchars($m['asunto']) ?></td>
-                                    <td><?= nl2br(htmlspecialchars($m['mensaje'])) ?></td>
+                                    <td>
+                                        <?= nl2br(htmlspecialchars($m['mensaje'])) ?>
+
+                                        <!-- Si ya se respondió, se muestra la respuesta debajo del mensaje -->
+                                        <?php if ($m['respuesta'] !== null): ?>
+                                            <div class="respuesta-admin">
+                                                <small>Respuesta · <?= htmlspecialchars($m['fecha_respuesta']) ?></small>
+                                                <p><?= nl2br(htmlspecialchars($m['respuesta'])) ?></p>
+                                            </div>
+                                        <?php endif; ?>
+
+                                        <!-- <details> abre y cierra el formulario sin JavaScript -->
+                                        <details class="responder">
+                                            <summary class="btn btn-chico btn-secundario">
+                                                <span class="material-symbols-outlined" aria-hidden="true">reply</span>
+                                                <?= $m['respuesta'] === null ? 'Responder' : 'Editar respuesta' ?>
+                                            </summary>
+                                            <form method="POST" action="mensajes.php">
+                                                <input type="hidden" name="accion" value="responder">
+                                                <input type="hidden" name="id" value="<?= $m['id'] ?>">
+                                                <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
+                                                <textarea name="respuesta" rows="3" maxlength="2000" required
+                                                    aria-label="Respuesta para <?= htmlspecialchars($m['nombre']) ?>"
+                                                    placeholder="Escribe la respuesta para <?= htmlspecialchars($m['nombre']) ?>"><?= htmlspecialchars($m['respuesta'] ?? '') ?></textarea>
+                                                <button type="submit" class="btn btn-chico">
+                                                    <span class="material-symbols-outlined" aria-hidden="true">send</span>Enviar respuesta
+                                                </button>
+                                            </form>
+                                        </details>
+                                    </td>
                                     <td>
                                         <?php if ($m['leido'] === 'no'): ?>
                                             <form method="POST" action="mensajes.php">
@@ -112,12 +164,6 @@ $mensajes = $pdo->query("SELECT id, nombre, correo, asunto, mensaje, leido, fech
                                     </td>
                                     <td>
                                         <div class="acciones-tabla">
-                                            <!-- mailto: abre el programa de correo con el destinatario y el asunto ya puestos.
-                                                 rawurlencode convierte espacios y tildes al formato de una URL -->
-                                            <a class="btn btn-chico btn-secundario"
-                                                href="mailto:<?= htmlspecialchars($m['correo']) ?>?subject=<?= rawurlencode('Re: ' . $m['asunto']) ?>&amp;body=<?= rawurlencode('Hola ' . $m['nombre'] . ',') ?>">
-                                                <span class="material-symbols-outlined" aria-hidden="true">reply</span>Responder
-                                            </a>
                                             <!-- confirm() pregunta antes de enviar; si el admin cancela, no se borra -->
                                             <form method="POST" action="mensajes.php"
                                                 onsubmit="return confirm('¿Eliminar este mensaje? No se puede deshacer.');">

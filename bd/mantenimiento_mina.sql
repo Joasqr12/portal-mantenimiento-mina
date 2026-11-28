@@ -47,7 +47,13 @@ CREATE TABLE contactos (
     asunto ENUM('Consulta', 'Incidencia', 'Sugerencia') NOT NULL DEFAULT 'Consulta',
     mensaje TEXT NOT NULL,
     leido ENUM('si', 'no') NOT NULL DEFAULT 'no',
-    fecha_envio TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    fecha_envio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    -- Quién envió el mensaje (para que vea la respuesta en contacto.php)
+    usuario_id INT NULL,
+    -- Respuesta del admin escrita en mensajes.php (NULL = sin responder)
+    respuesta TEXT NULL,
+    fecha_respuesta TIMESTAMP NULL DEFAULT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
 );
 
 -- Carga inicial: 1 Admin (usuario: admin; la contraseña se comparte por privado, aquí solo va su hash)
