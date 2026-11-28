@@ -18,6 +18,7 @@ $opcionesMenu = [
     'reportes'   => ['reportes.php',   'assignment',              'REPORTES'],
     'multimedia' => ['multimedia.php', 'perm_media',              'MULTIMEDIA'],
     'reservas'   => ['reservas.php',   'event_available',         'RESERVAS'],
+    'materiales' => ['materiales.php', 'inventory_2',             'MATERIALES'],
     'contacto'   => ['contacto.php',   'contact_support',         'CONTACTO'],
 ];
 if ($esAdmin) {

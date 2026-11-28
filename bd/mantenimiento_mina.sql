@@ -71,6 +71,30 @@ CREATE TABLE reservas (
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
+-- 6. Tabla materiales (catálogo con stock; lo administra el admin)
+CREATE TABLE materiales (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    unidad VARCHAR(20) NOT NULL,
+    stock INT NOT NULL DEFAULT 0
+);
+
+-- 7. Tabla solicitudes_material (un material por solicitud; al aprobarla se descuenta el stock)
+CREATE TABLE solicitudes_material (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    material_id INT NOT NULL,
+    usuario_id INT NOT NULL,
+    equipo_id INT NULL,
+    cantidad INT NOT NULL,
+    motivo VARCHAR(255) NOT NULL,
+    estado ENUM('pendiente', 'aprobada', 'rechazada', 'entregada') NOT NULL DEFAULT 'pendiente',
+    comentario_admin VARCHAR(255) NULL,
+    fecha_solicitud TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (material_id) REFERENCES materiales(id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (equipo_id) REFERENCES equipos(id) ON DELETE SET NULL
+);
+
 -- Carga inicial: 1 Admin (usuario: admin; la contraseña se comparte por privado, aquí solo va su hash)
 INSERT INTO usuarios (nombre, usuario, password, rol, estado) VALUES 
 ('Administrador General', 'admin', '$2y$10$2XMB8mv7W4MVMv800Fg/7.ekxOfWQp1l3yvvDMj5NgioJP4AgnWKy', 'admin', 'activo');
@@ -81,4 +105,12 @@ INSERT INTO equipos (codigo, nombre, tipo, ubicacion, estado, imagen) VALUES
 ('EQ-002', 'Camión Minero CAT 797F', 'Acarreo', 'Nivel 390', 'operativo', 'img/equipos/camion-cat-797.jpg'),
 ('EQ-003', 'Cargador Frontal Scooptram', 'Carguío', 'Nivel 450', 'mantenimiento', 'img/equipos/cargador-scooptram.jpg'),
 ('EQ-004', 'Excavadora Hidráulica Komatsu', 'Excavación', 'Nivel 420', 'operativo', 'img/equipos/excavadora-komatsu.jpg');
+
+-- Carga inicial: catálogo de materiales con su stock
+INSERT INTO materiales (nombre, unidad, stock) VALUES
+('Aceite hidráulico ISO 68', 'litros', 200),
+('Filtro de aceite de motor', 'unidades', 40),
+('Manguera hidráulica 1/2"', 'metros', 120),
+('Pernos de anclaje', 'unidades', 500),
+('Guantes de seguridad', 'pares', 60);
 

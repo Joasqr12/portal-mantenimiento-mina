@@ -1184,6 +1184,12 @@ body.modal-abierto {
     font-style: italic;
 }
 
+/* campo chico para "Sumar stock" en la tabla de materiales */
+.campo-cantidad {
+    width: 90px;
+    padding: 6px 8px;
+}
+
 /* ---------- Paginación (php/paginacion.php) ---------- */
 
 .paginacion {

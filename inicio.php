@@ -46,6 +46,9 @@ $ultimosReportes = $pdo->query('SELECT r.fecha, r.titulo, r.estado, e.nombre AS 
 
 // Reservas que el admin todavía tiene que aprobar o rechazar
 $reservasPendientes = (int) $pdo->query("SELECT COUNT(*) FROM reservas WHERE estado = 'pendiente'")->fetchColumn();
+
+// Solicitudes de material que el admin todavía tiene que revisar
+$solicitudesPendientes = (int) $pdo->query("SELECT COUNT(*) FROM solicitudes_material WHERE estado = 'pendiente'")->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -152,6 +155,16 @@ $reservasPendientes = (int) $pdo->query("SELECT COUNT(*) FROM reservas WHERE est
                         <?php endif; ?>
                     </p>
                     <a href="reservas.php<?= $esAdmin ? '?f_estado=pendiente' : '' ?>">Ir a reservas →</a>
+                </article>
+                <article>
+                    <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
+                    <h3>Materiales</h3>
+                    <p>Solicita repuestos e insumos del almacén.
+                        <?php if ($esAdmin): ?>
+                            <strong><?= $solicitudesPendientes ?></strong> pendiente(s) de aprobar.
+                        <?php endif; ?>
+                    </p>
+                    <a href="materiales.php<?= $esAdmin ? '?f_estado=pendiente' : '' ?>">Ir a materiales →</a>
                 </article>
                 <article>
                     <span class="material-symbols-outlined" aria-hidden="true">perm_media</span>
