@@ -12,6 +12,9 @@ if (file_exists(__DIR__ . '/conexion_hosting.php')) {
 }
 $charset = 'utf8mb4';
 
+// XAMPP viene con la zona horaria de Europa (Berlín); date() debe dar la hora de Perú
+date_default_timezone_set('America/Lima');
+
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,

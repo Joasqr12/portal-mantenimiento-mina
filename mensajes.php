@@ -2,6 +2,7 @@
 // Bandeja de mensajes de contacto (solo admin)
 require_once 'php/verificar_sesion.php';
 require_once 'php/conexion.php';
+require_once 'php/equipos_funciones.php';   // tokenCsrf() y tokenValido() (Integrante 3)
 
 // El rol se revisa también en el servidor, no solo ocultando el menú
 if ($_SESSION['rol'] !== 'admin') {
@@ -12,6 +13,23 @@ if ($_SESSION['rol'] !== 'admin') {
 $tituloPagina = 'Mensajes';
 $paginaActual = 'mensajes';
 
+// Código secreto que llevan los formularios de eliminar (protección CSRF)
+$token = tokenCsrf();
+
+// Eliminar un mensaje: solo por POST y con token válido,
+// así otra página no puede borrar mensajes a nombre del admin
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'eliminar') {
+    if (!tokenValido($_POST['token'] ?? null)) {
+        header('Location: mensajes.php?error=sin_permiso');
+        exit;
+    }
+    $id = (int) ($_POST['id'] ?? 0);
+    $stmt = $pdo->prepare('DELETE FROM contactos WHERE id = ?');
+    $stmt->execute([$id]);
+    header('Location: mensajes.php?ok=mensaje_eliminado');
+    exit;
+}
+
 // Marcar un mensaje como leído (llega por POST desde el botón de la tabla)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
     $id = (int) $_POST['id'];
@@ -21,15 +39,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
     exit;
 }
 
-// Listar los mensajes del más reciente al más antiguo
-$mensajes = $pdo->query('SELECT id, nombre, correo, asunto, mensaje, leido, fecha_envio
-                         FROM contactos ORDER BY fecha_envio DESC, id DESC')->fetchAll();
+// ---------- Paginación: 10 mensajes por página ----------
+$porPagina = 10;
+$totalMensajes = (int) $pdo->query('SELECT COUNT(*) FROM contactos')->fetchColumn();
+
+// ceil redondea hacia arriba: 23 mensajes / 10 = 2.3 -> 3 páginas (mínimo 1)
+$totalPaginas = max(1, (int) ceil($totalMensajes / $porPagina));
+
+// La página pedida se fuerza a un número entre 1 y $totalPaginas
+$pagina = min(max(1, (int) ($_GET['pagina'] ?? 1)), $totalPaginas);
+
+// OFFSET = cuántos mensajes se saltan. Página 1 -> 0, página 2 -> 10, página 3 -> 20
+$offset = ($pagina - 1) * $porPagina;
+$urlPaginas = 'mensajes.php?';   // php/paginacion.php le agrega pagina=N
+
+// Listar los mensajes del más reciente al más antiguo, solo los de esta página.
+// LIMIT y OFFSET son enteros calculados aquí, por eso van directo en el SQL
+$mensajes = $pdo->query("SELECT id, nombre, correo, asunto, mensaje, leido, fecha_envio
+                         FROM contactos ORDER BY fecha_envio DESC, id DESC
+                         LIMIT $porPagina OFFSET $offset")->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <?php include 'php/head.php'; ?>
+    <!-- Botones chicos de la tabla (btn-chico, btn-peligro), los mismos de equipos -->
+    <link rel="stylesheet" href="css/equipos.css">
 </head>
 
 <body>
@@ -52,6 +88,7 @@ $mensajes = $pdo->query('SELECT id, nombre, correo, asunto, mensaje, leido, fech
                                 <th>Asunto</th>
                                 <th>Mensaje</th>
                                 <th>Estado</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -73,11 +110,32 @@ $mensajes = $pdo->query('SELECT id, nombre, correo, asunto, mensaje, leido, fech
                                             Leído
                                         <?php endif; ?>
                                     </td>
+                                    <td>
+                                        <div class="acciones-tabla">
+                                            <!-- mailto: abre el programa de correo con el destinatario y el asunto ya puestos.
+                                                 rawurlencode convierte espacios y tildes al formato de una URL -->
+                                            <a class="btn btn-chico btn-secundario"
+                                                href="mailto:<?= htmlspecialchars($m['correo']) ?>?subject=<?= rawurlencode('Re: ' . $m['asunto']) ?>&amp;body=<?= rawurlencode('Hola ' . $m['nombre'] . ',') ?>">
+                                                <span class="material-symbols-outlined" aria-hidden="true">reply</span>Responder
+                                            </a>
+                                            <!-- confirm() pregunta antes de enviar; si el admin cancela, no se borra -->
+                                            <form method="POST" action="mensajes.php"
+                                                onsubmit="return confirm('¿Eliminar este mensaje? No se puede deshacer.');">
+                                                <input type="hidden" name="accion" value="eliminar">
+                                                <input type="hidden" name="id" value="<?= $m['id'] ?>">
+                                                <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
+                                                <button type="submit" class="btn btn-chico btn-peligro">
+                                                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
+                <?php include 'php/paginacion.php'; ?>
             <?php endif; ?>
         </section>
     </main>

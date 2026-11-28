@@ -36,10 +36,11 @@ if ($esAdmin) {
     </div>
 
     <div class="encabezado-acciones">
-        <span class="usuario-chip">
+        <!-- El nombre del usuario lleva a su perfil (cambiar contraseña) -->
+        <a href="perfil.php" class="usuario-chip" title="Mi perfil"<?= $paginaActual === 'perfil' ? ' aria-current="page"' : '' ?>>
             <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
             <strong><?= htmlspecialchars($nombreUsuario) ?></strong>
-        </span>
+        </a>
         <button type="button" id="btnTema" class="btn-icono" aria-label="Cambiar a tema claro">
             <span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
         </button>

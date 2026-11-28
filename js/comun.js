@@ -103,13 +103,16 @@ const Portal = (function () {
     const mensajesUrl = {
         ok: {
             reporte_guardado: 'Reporte guardado correctamente.',
+            reporte_actualizado: 'Estado del reporte actualizado.',
             mensaje_enviado: 'Mensaje enviado correctamente.',
             mensaje_leido: 'Mensaje marcado como leído.',
+            mensaje_eliminado: 'Mensaje eliminado.',
             usuario_creado: 'Técnico creado con éxito.',
             usuario_actualizado: 'Usuario actualizado.',
             equipo_guardado: 'Equipo guardado correctamente.',
             equipo_eliminado: 'Equipo eliminado.',
-            foto_subida: 'Foto subida correctamente.'
+            foto_subida: 'Foto subida correctamente.',
+            password_cambiada: 'Contraseña actualizada correctamente.'
         },
         error: {
             vacios: 'Complete el usuario y la contraseña.',
