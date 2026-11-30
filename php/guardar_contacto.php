@@ -38,9 +38,10 @@ if (!in_array($asunto, $asuntos_validos, true)) {
     exit;
 }
 
-// Inserción con consulta preparada (evita inyección SQL)
-$stmt = $pdo->prepare('INSERT INTO contactos (nombre, correo, asunto, mensaje) VALUES (?, ?, ?, ?)');
-$stmt->execute([$nombre, $correo, $asunto, $mensaje]);
+// Inserción con consulta preparada (evita inyección SQL).
+// usuario_id (de la sesión) sirve para que el usuario vea luego la respuesta del admin en contacto.php
+$stmt = $pdo->prepare('INSERT INTO contactos (nombre, correo, asunto, mensaje, usuario_id) VALUES (?, ?, ?, ?, ?)');
+$stmt->execute([$nombre, $correo, $asunto, $mensaje, $_SESSION['usuario_id']]);
 
 header('Location: ../contacto.php?ok=mensaje_enviado');
 exit;

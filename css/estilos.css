@@ -168,6 +168,16 @@ header {
     color: var(--texto);
 }
 
+/* el chip es un enlace a perfil.php */
+a.usuario-chip {
+    text-decoration: none;
+}
+
+a.usuario-chip:hover,
+a.usuario-chip[aria-current="page"] {
+    border-color: var(--amarillo);
+}
+
 
 /* menu */
 
@@ -355,6 +365,17 @@ footer p {
 .filtros input,
 .filtros select {
     flex: 1 1 220px;
+}
+
+/* filtros de reportes: "Desde" y "Hasta" llevan el texto arriba del campo,
+   por eso todo se alinea por abajo */
+form.filtros {
+    align-items: flex-end;
+}
+
+.filtros label {
+    flex: 1 1 160px;
+    margin: 0;
 }
 
 
@@ -1021,5 +1042,250 @@ body.modal-abierto {
     * {
         animation: none !important;
         transition: none !important;
+    }
+}
+
+/* ---------- Panel de reportes del inicio (inicio.php) ---------- */
+
+.panel-titulo {
+    margin-top: 34px;
+}
+
+/* tarjetas de reportes: mismos colores que los estados (rojo, amarillo, verde) */
+.resumen-pendiente { border-left-color: var(--rojo); }
+.resumen-pendiente .material-symbols-outlined { color: var(--rojo); }
+.resumen-en-proceso { border-left-color: var(--amarillo); }
+.resumen-en-proceso .material-symbols-outlined { color: var(--amarillo); }
+.resumen-resuelto { border-left-color: var(--verde); }
+.resumen-resuelto .material-symbols-outlined { color: var(--verde); }
+
+.panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.panel-caja {
+    padding: 20px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--borde);
+    background: var(--panel);
+    box-shadow: var(--sombra);
+}
+
+.panel-caja h3 {
+    margin-top: 0;
+}
+
+/* barras: un fondo gris y encima un relleno con ancho = porcentaje */
+.barra {
+    display: block;
+    margin-bottom: 14px;
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.barra-texto {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.barra-fondo {
+    display: block;
+    height: 14px;
+    border-radius: 7px;
+    background: var(--panel-claro);
+    overflow: hidden;
+}
+
+.barra-relleno {
+    display: block;
+    height: 100%;
+    border-radius: 7px;
+    transition: width 0.6s;
+}
+
+.barra-preventivo { background: var(--verde); }
+.barra-correctivo { background: var(--rojo); }
+
+.panel-total {
+    margin-bottom: 0;
+    color: var(--texto-gris);
+}
+
+.ultimos-reportes {
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.ultimos-reportes li {
+    display: flex;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--borde);
+}
+
+.ultimos-fecha {
+    flex-shrink: 0;
+    color: var(--texto-gris);
+    font-size: 0.85rem;
+}
+
+.ultimos-reportes small {
+    color: var(--texto-gris);
+}
+
+/* ---------- Respuestas a mensajes (mensajes.php y contacto.php) ---------- */
+
+.respuesta-admin {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--amarillo);
+    border-radius: 6px;
+    background: var(--panel-claro);
+}
+
+.respuesta-admin small {
+    color: var(--texto-gris);
+}
+
+.respuesta-admin p {
+    margin: 4px 0 0;
+}
+
+.responder {
+    margin-top: 10px;
+}
+
+/* el botón "Responder" es el <summary>: se quita el triangulito */
+.responder summary {
+    list-style: none;
+    width: fit-content;
+}
+
+.responder summary::-webkit-details-marker {
+    display: none;
+}
+
+.responder form {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.responder form button {
+    justify-self: start;
+}
+
+.sin-respuesta {
+    color: var(--texto-gris);
+    font-style: italic;
+}
+
+/* campo chico para "Sumar stock" en la tabla de materiales */
+.campo-cantidad {
+    width: 90px;
+    padding: 6px 8px;
+}
+
+/* ---------- Paginación (php/paginacion.php) ---------- */
+
+.paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 18px;
+}
+
+/* la página actual no es un enlace: no se mueve al pasar el mouse */
+.paginacion span.btn {
+    cursor: default;
+    transform: none;
+}
+
+/* ---------- Impresión (botón IMPRIMIR de reportes.php) ---------- */
+
+/* lo que solo debe salir en papel */
+.solo-imprimir {
+    display: none;
+}
+
+@media print {
+    /* hoja A4 horizontal: la tabla de reportes tiene muchas columnas */
+    @page {
+        size: A4 landscape;
+        margin: 1.5cm;
+    }
+
+    /* fuera todo lo que no sirve en papel: menú, pie, avisos, formulario y botones */
+    header,
+    nav,
+    footer,
+    .saltar,
+    .toast-contenedor,
+    .no-imprimir {
+        display: none !important;
+    }
+
+    .solo-imprimir {
+        display: block;
+    }
+
+    /* fondo blanco y texto negro (ahorra tinta y se lee mejor que el tema oscuro) */
+    body,
+    main {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    main {
+        max-width: none;
+        padding: 0;
+        min-height: 0;
+    }
+
+    main section {
+        animation: none;
+    }
+
+    h2 {
+        color: #000;
+    }
+
+    /* la tabla completa, sin scroll ni sombras */
+    .tabla-wrap {
+        overflow: visible;
+        border: 0;
+        box-shadow: none;
+    }
+
+    table {
+        background: #fff;
+        font-size: 9pt;
+    }
+
+    th,
+    td {
+        padding: 4px 6px;
+        border: 1px solid #999;
+        color: #000;
+        background: #fff !important;
+    }
+
+    /* la fecha (2026-11-28) no se parte en dos líneas */
+    td:first-child {
+        white-space: nowrap;
+    }
+
+    /* si la tabla ocupa varias hojas, los títulos se repiten y ninguna fila se corta */
+    thead {
+        display: table-header-group;
+    }
+
+    tr {
+        break-inside: avoid;
     }
 }

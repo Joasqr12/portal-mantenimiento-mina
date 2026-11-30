@@ -103,13 +103,23 @@ const Portal = (function () {
     const mensajesUrl = {
         ok: {
             reporte_guardado: 'Reporte guardado correctamente.',
+            reporte_actualizado: 'Estado del reporte actualizado.',
             mensaje_enviado: 'Mensaje enviado correctamente.',
             mensaje_leido: 'Mensaje marcado como leído.',
+            mensaje_eliminado: 'Mensaje eliminado.',
+            mensaje_respondido: 'Respuesta enviada.',
+            reserva_guardada: 'Reserva solicitada. Queda pendiente de aprobación.',
+            reserva_actualizada: 'Reserva actualizada.',
+            solicitud_guardada: 'Solicitud enviada. Queda pendiente de aprobación.',
+            solicitud_actualizada: 'Solicitud actualizada.',
+            material_guardado: 'Material agregado al catálogo.',
+            stock_actualizado: 'Stock actualizado.',
             usuario_creado: 'Técnico creado con éxito.',
             usuario_actualizado: 'Usuario actualizado.',
             equipo_guardado: 'Equipo guardado correctamente.',
             equipo_eliminado: 'Equipo eliminado.',
-            foto_subida: 'Foto subida correctamente.'
+            foto_subida: 'Foto subida correctamente.',
+            password_cambiada: 'Contraseña actualizada correctamente.'
         },
         error: {
             vacios: 'Complete el usuario y la contraseña.',

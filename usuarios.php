@@ -1,6 +1,7 @@
 <?php
 require_once 'php/verificar_sesion.php';
 require_once 'php/conexion.php';
+require_once 'php/equipos_funciones.php';   // tokenCsrf() y tokenValido() (Integrante 3)
 
 // Seguridad: Validar rol también en PHP
 if ($_SESSION['rol'] !== 'admin') {
@@ -11,8 +12,14 @@ if ($_SESSION['rol'] !== 'admin') {
 $mensaje = '';
 $error = '';
 
+// Código secreto que llevan todos los formularios de esta página (protección CSRF):
+// así otra página no puede crear, activar ni desactivar usuarios a nombre del admin
+$token = tokenCsrf();
+
 // Crear técnico
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crear'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crear']) && !tokenValido($_POST['token'] ?? null)) {
+    $error = "La sesión del formulario no es válida. Recarga la página e inténtalo otra vez.";
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crear'])) {
     $nombre = trim($_POST['nombre'] ?? '');
     $usuario = trim($_POST['usuario'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -39,16 +46,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['crear'])) {
     }
 }
 
-// Activar o desactivar
-if (isset($_GET['accion']) && isset($_GET['id'])) {
-    $id = (int)$_GET['id'];
-    if ($id !== $_SESSION['usuario_id']) {
-        $nuevo_estado = ($_GET['accion'] === 'activar') ? 'activo' : 'inactivo';
-        $stmt = $pdo->prepare("UPDATE usuarios SET estado = ? WHERE id = ?");
-        $stmt->execute([$nuevo_estado, $id]);
-        header("Location: usuarios.php");
+// Activar o desactivar: antes llegaba por GET (un simple enlace o una imagen podía desactivar
+// a un usuario). Ahora solo por POST y con token válido.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accion'], $_POST['id'])) {
+    if (!tokenValido($_POST['token'] ?? null)) {
+        header("Location: usuarios.php?error=sin_permiso");
         exit;
     }
+    $id = (int) $_POST['id'];
+    // El admin no puede desactivarse a sí mismo (se quedaría sin acceso)
+    if ($id !== (int) $_SESSION['usuario_id']) {
+        $nuevo_estado = ($_POST['accion'] === 'activar') ? 'activo' : 'inactivo';
+        $stmt = $pdo->prepare("UPDATE usuarios SET estado = ? WHERE id = ?");
+        $stmt->execute([$nuevo_estado, $id]);
+    }
+    header("Location: usuarios.php?ok=usuario_actualizado");
+    exit;
 }
 
 // Listar usuarios
@@ -81,6 +94,7 @@ $paginaActual = 'usuarios';
             <?php endif; ?>
 
             <form method="POST" action="usuarios.php" class="formulario" data-validar>
+                <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
                 <label>Nombre completo
                     <input type="text" name="nombre" placeholder="Nombre completo" maxlength="100" required>
                 </label>
@@ -113,11 +127,18 @@ $paginaActual = 'usuarios';
                                 <td><span class="estado estado-<?= $u['estado'] === 'activo' ? 'activo' : 'inactivo' ?>"><?= htmlspecialchars($u['estado']) ?></span></td>
                                 <td>
                                     <?php if ($u['id'] !== $_SESSION['usuario_id']): ?>
-                                        <?php if ($u['estado'] === 'activo'): ?>
-                                            <a class="btn secundario" href="usuarios.php?id=<?= $u['id'] ?>&amp;accion=desactivar">Desactivar</a>
-                                        <?php else: ?>
-                                            <a class="btn secundario" href="usuarios.php?id=<?= $u['id'] ?>&amp;accion=activar">Activar</a>
-                                        <?php endif; ?>
+                                        <!-- Formulario POST con token en vez de un enlace GET -->
+                                        <form method="POST" action="usuarios.php">
+                                            <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
+                                            <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
+                                            <?php if ($u['estado'] === 'activo'): ?>
+                                                <input type="hidden" name="accion" value="desactivar">
+                                                <button type="submit" class="secundario">Desactivar</button>
+                                            <?php else: ?>
+                                                <input type="hidden" name="accion" value="activar">
+                                                <button type="submit" class="secundario">Activar</button>
+                                            <?php endif; ?>
+                                        </form>
                                     <?php else: ?>
                                         <span>Usuario actual</span>
                                     <?php endif; ?>
