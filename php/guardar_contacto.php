@@ -2,6 +2,7 @@
 // Procesa el formulario de contacto y lo guarda en la tabla contactos
 session_start();
 require_once 'conexion.php';
+require_once 'equipos_funciones.php';   // tokenValido()
 
 // Solo usuarios con sesión iniciada pueden enviar mensajes
 if (!isset($_SESSION['usuario_id'])) {
@@ -12,6 +13,12 @@ if (!isset($_SESSION['usuario_id'])) {
 // Solo se acepta el envío por POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../contacto.php');
+    exit;
+}
+
+// Código secreto de la sesión (protección CSRF): otra página no puede enviar el formulario
+if (!tokenValido($_POST['token'] ?? null)) {
+    header('Location: ../contacto.php?error=sin_permiso');
     exit;
 }
 

@@ -13,7 +13,7 @@ if ($_SESSION['rol'] !== 'admin') {
 $tituloPagina = 'Mensajes';
 $paginaActual = 'mensajes';
 
-// Código secreto que llevan los formularios de eliminar (protección CSRF)
+// Código secreto que llevan todos los formularios de esta página (protección CSRF)
 $token = tokenCsrf();
 
 // Eliminar un mensaje: solo por POST y con token válido,
@@ -55,6 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'respo
 
 // Marcar un mensaje como leído (llega por POST desde el botón de la tabla)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
+    if (!tokenValido($_POST['token'] ?? null)) {
+        header('Location: mensajes.php?error=sin_permiso');
+        exit;
+    }
     $id = (int) $_POST['id'];
     $stmt = $pdo->prepare("UPDATE contactos SET leido = 'si' WHERE id = ?");
     $stmt->execute([$id]);
@@ -156,6 +160,7 @@ $mensajes = $pdo->query("SELECT id, nombre, correo, asunto, mensaje, leido, fech
                                         <?php if ($m['leido'] === 'no'): ?>
                                             <form method="POST" action="mensajes.php">
                                                 <input type="hidden" name="id" value="<?= $m['id'] ?>">
+                                                <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
                                                 <button type="submit">Marcar leído</button>
                                             </form>
                                         <?php else: ?>

@@ -192,7 +192,20 @@ const Portal = (function () {
             });
     }
 
+    // en el login ya no hay sesion: se borra la conversacion del chatbot
+    function borrarChatEnLogin() {
+        if (!document.getElementById('mensajeLogin')) {
+            return;
+        }
+        try {
+            sessionStorage.removeItem('chatbot_historial');
+        } catch (e) {
+            // sin sessionStorage no hay nada que borrar
+        }
+    }
+
     iniciarMenu();
+    borrarChatEnLogin();
     iniciarTema();
     iniciarVerClave();
     mostrarAvisosDeUrl();

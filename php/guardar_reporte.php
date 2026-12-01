@@ -2,6 +2,7 @@
 // Guarda un reporte técnico y actualiza el estado del equipo
 session_start();
 require_once 'conexion.php';
+require_once 'equipos_funciones.php';   // tokenValido()
 
 // Solo usuarios con sesión iniciada pueden registrar reportes
 if (!isset($_SESSION['usuario_id'])) {
@@ -11,6 +12,12 @@ if (!isset($_SESSION['usuario_id'])) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../reportes.php');
+    exit;
+}
+
+// Código secreto de la sesión (protección CSRF): otra página no puede enviar el formulario
+if (!tokenValido($_POST['token'] ?? null)) {
+    header('Location: ../reportes.php?error=sin_permiso');
     exit;
 }
 

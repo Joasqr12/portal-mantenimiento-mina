@@ -2,9 +2,13 @@
 // Página de contacto: el formulario se procesa en php/guardar_contacto.php
 require_once 'php/verificar_sesion.php';
 require_once 'php/conexion.php';
+require_once 'php/equipos_funciones.php';   // tokenCsrf()
 
 $tituloPagina = 'Contacto';
 $paginaActual = 'contacto';
+
+// Token del formulario (protección CSRF)
+$token = tokenCsrf();
 
 // Mensajes que envió este usuario, con la respuesta del admin si ya la hay.
 // Se filtra por el id de la sesión: cada uno ve solo sus propios mensajes
@@ -43,6 +47,7 @@ $esError = isset($_GET['error']) && $aviso !== '';
             <h2>Contacto</h2>
             <p>Envía una consulta, incidencia o sugerencia al área de mantenimiento.</p>
             <form id="contactoForm" class="formulario" method="POST" action="php/guardar_contacto.php" data-validar>
+                <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
                 <!-- El nombre sale de la sesión: se muestra pero no se envía (no tiene name) -->
                 <label>Nombre
                     <input type="text" value="<?= htmlspecialchars($_SESSION['nombre']) ?>" readonly>

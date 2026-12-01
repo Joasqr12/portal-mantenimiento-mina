@@ -3,9 +3,13 @@
 // El formulario se procesa en php/cambiar_password.php
 require_once 'php/verificar_sesion.php';
 require_once 'php/conexion.php';
+require_once 'php/equipos_funciones.php';   // tokenCsrf()
 
 $tituloPagina = 'Mi perfil';
 $paginaActual = 'perfil';
+
+// Token del formulario (protección CSRF)
+$token = tokenCsrf();
 
 // Datos del usuario que inició sesión (el id sale de la sesión, nunca de la URL)
 $consulta = $pdo->prepare('SELECT nombre, usuario, rol, fecha_creacion FROM usuarios WHERE id = ?');
@@ -50,6 +54,7 @@ $esError = isset($_GET['error']) && $aviso !== '';
         <section>
             <h2>Cambiar contraseña</h2>
             <form class="formulario" method="POST" action="php/cambiar_password.php" data-validar>
+                <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
                 <label>Contraseña actual
                     <input type="password" name="password_actual" required autocomplete="current-password">
                 </label>
