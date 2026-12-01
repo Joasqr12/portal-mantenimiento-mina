@@ -390,6 +390,7 @@ try {
         responder(usuarios($pdo, $admin));
     }
 
+    $puntajeEquipo = $puntajeMaterial = 0; // coincidenPorNombre() exige un int, no puede llegar sin valor
     // Nombre de un equipo ("camión", "jumbo", "komatsu") o de un material ("aceite", "pernos").
     // Gana el que comparte más palabras: "manguera hidráulica" es material aunque "hidráulica" esté en una excavadora.
     $equiposPorNombre = coincidenPorNombre(
