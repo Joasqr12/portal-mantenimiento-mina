@@ -1,16 +1,39 @@
 # Portal de Mantenimiento Mina
 
-Proyecto final del curso **Taller de Programación Web**: portal web para registrar y consultar equipos y reportes de mantenimiento en interior mina.
+Proyecto final del curso **Taller de Programación Web**: portal web para gestionar el mantenimiento en interior mina: equipos, reportes, reservas de maquinaria, materiales y mensajes.
 
 - **APF2** (etiqueta `apf2`): HTML, CSS y JavaScript.
-- **APF3** (en desarrollo): PHP + MySQL.
+- **APF3**: PHP + MySQL, login con roles, equipos con foto, reportes, contacto y mensajes.
+- **Avance final**: reservas, materiales con stock, seguimiento y exportación de reportes, respuestas a mensajes, panel de inicio, perfil, asistente (chatbot) y publicación en Railway.
+
+Sitio publicado: https://portal-production-d4038c2c.up.railway.app
 
 ## Cómo correrlo
 
 1. Instalar [XAMPP](https://www.apachefriends.org/) y encender **Apache** y **MySQL**.
-2. Clonar el repositorio dentro de `C:\xampp\htdocs\`.
-3. Importar `bd/mantenimiento_mina.sql` en phpMyAdmin (cuando exista).
-4. Abrir `http://localhost/portal-mantenimiento-mina/`.
+2. Copiar la carpeta `portal-mantenimiento-mina` (o clonar el repositorio) dentro de `C:\xampp\htdocs\`.
+3. En phpMyAdmin, importar `bd/mantenimiento_mina.sql`: crea la base `mantenimiento_mina`, sus 7 tablas y los datos iniciales.
+4. Abrir `http://localhost/portal-mantenimiento-mina/` y entrar con el usuario `admin`. La contraseña se entrega aparte: en el código solo está su hash.
+
+Si otro MySQL de Windows ocupa el puerto 3306, hay que detener ese servicio antes de encender el de XAMPP.
+
+## Páginas
+
+| Página | Para qué sirve |
+|---|---|
+| `inicio.php` | Panel: equipos y reportes por estado, y lo que el admin debe aprobar |
+| `equipos.php` | Lista, filtros e historial; el admin agrega, edita y elimina |
+| `reportes.php` | Registro, cambio de estado, filtros, CSV e impresión |
+| `reservas.php` | Reserva de maquinaria por fecha y hora, sin cruces |
+| `materiales.php` | Solicitudes de material y control de stock |
+| `multimedia.php` | Fotos, video y audio de apoyo, con sus créditos |
+| `contacto.php` | Enviar mensajes y leer la respuesta |
+| `perfil.php` | Datos de la cuenta y cambio de contraseña |
+| `mensajes.php` y `usuarios.php` | Solo admin: responder mensajes y gestionar técnicos |
+
+## Publicación en Railway
+
+El `Dockerfile` usa PHP 8.2 con Apache. `railway/conexion_railway.php` lee los datos de MySQL de las variables del servicio y `bd/inicializar.php` crea las tablas al arrancar, solo si no existen. Se publica con `railway up`, no desde GitHub.
 
 ## Ramas de trabajo (APF3)
 
@@ -52,11 +75,11 @@ header('Location: reportes.php?ok=reporte_guardado');      // aviso verde
 header('Location: contacto.php?error=datos_invalidos');    // aviso rojo
 ```
 
-Las claves válidas están en `MENSAJES_URL` dentro de `js/comun.js` (si necesitas una nueva, agrégala ahí). Desde JavaScript: `Toast.exito('Texto')`, `Toast.error('Texto')`.
+Las claves válidas están en `mensajesUrl` dentro de `js/comun.js` (si necesitas una nueva, agrégala ahí). Desde JavaScript: `Toast.exito('Texto')`, `Toast.error('Texto')`.
 
 **Modal.** `Modal.abrir({ titulo: 'Bomba de agua', contenido: nodoOTexto })` y `Modal.abrirImagen(ruta, alt, titulo)`. Un botón con `data-modal-imagen="img/equipos/foto.jpg"` abre la foto grande sin escribir JS (ver `js/equipos.js`).
 
-**Validación en el navegador.** Basta con poner `data-validar` en el `<form>` y usar `required`, `minlength`, `type="email"`, etc. Para subir imágenes:
+**Validación en el navegador.** Basta con poner `data-validar` en el `<form>` y usar `required`, `minlength`, `type="email"`, etc. Los formularios que guardan datos llevan además un token CSRF (`tokenCsrf()` y `tokenValido()` en `php/equipos_funciones.php`). Para subir imágenes:
 
 ```html
 <input type="file" name="foto" accept="image/jpeg,image/png,image/webp"
@@ -72,12 +95,12 @@ Esto solo ayuda al usuario: **el servidor siempre debe validar de nuevo**.
 
 ## Asistente (chatbot) del portal
 
-Burbuja amarilla abajo a la derecha en todas las páginas con sesión iniciada. Responde con **datos reales de la BD** buscando palabras clave (no usa IA ni API externas, funciona igual en XAMPP y en el hosting).
+Burbuja amarilla abajo a la derecha en todas las páginas con sesión iniciada. Responde con **datos reales de la BD** buscando palabras clave (no usa IA ni API externas, funciona igual en XAMPP y en Railway).
 
 | Archivo | Qué hace |
 |---|---|
 | `php/chatbot.php` | Recibe la pregunta por POST y responde en JSON (`texto`, `enlaces`, `sugerencias`) |
-| `js/chatbot.js` | Dibuja el chat, envía las preguntas y guarda la conversación en `sessionStorage` |
+| `js/chatbot.js` | Dibuja el chat, envía las preguntas y guarda la conversación en `sessionStorage` (se borra al cerrar sesión) |
 | `css/chatbot.css` | Estilos (sigue el tema claro/oscuro) |
 
 Se activa solo: `php/head.php` carga el CSS y `php/pie.php` carga el JS si hay sesión.
