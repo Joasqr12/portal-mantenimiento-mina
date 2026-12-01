@@ -70,6 +70,28 @@ Esto solo ayuda al usuario: **el servidor siempre debe validar de nuevo**.
 
 **Tema claro/oscuro** con el botón de la luna/sol del encabezado (se recuerda en el navegador).
 
+## Asistente (chatbot) del portal
+
+Burbuja amarilla abajo a la derecha en todas las páginas con sesión iniciada. Responde con **datos reales de la BD** buscando palabras clave (no usa IA ni API externas, funciona igual en XAMPP y en el hosting).
+
+| Archivo | Qué hace |
+|---|---|
+| `php/chatbot.php` | Recibe la pregunta por POST y responde en JSON (`texto`, `enlaces`, `sugerencias`) |
+| `js/chatbot.js` | Dibuja el chat, envía las preguntas y guarda la conversación en `sessionStorage` |
+| `css/chatbot.css` | Estilos (sigue el tema claro/oscuro) |
+
+Se activa solo: `php/head.php` carga el CSS y `php/pie.php` carga el JS si hay sesión.
+
+Preguntas que entiende (ejemplos):
+
+- **Equipos:** «estado de los equipos», «equipos en mantenimiento», «EQ-002», «camión»
+- **Reportes:** «reportes pendientes», «mis reportes»
+- **Materiales:** «stock de materiales», «materiales con poco stock», «aceite»
+- **Reservas y solicitudes:** «mis reservas», «reservas pendientes», «mis solicitudes»
+- **Solo admin:** «mensajes sin leer», «usuarios»
+
+El técnico solo ve sus propios reportes, reservas y solicitudes; el admin ve todo. Para agregar un tema nuevo: crear una función en `php/chatbot.php` y sumar su palabra clave en el bloque final (el orden importa).
+
 ## Reglas del grupo
 
 1. **Nadie hace push directo a `main`.**

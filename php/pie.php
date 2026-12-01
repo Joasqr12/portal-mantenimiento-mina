@@ -11,3 +11,6 @@
 <script src="js/modal.js"></script>
 <script src="js/validacion.js"></script>
 <script src="js/comun.js"></script>
+<?php if (isset($_SESSION['usuario_id'])): ?>
+<script src="js/chatbot.js"></script>
+<?php endif; ?>
