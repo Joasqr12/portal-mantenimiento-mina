@@ -923,9 +923,9 @@ body.modal-abierto {
 
 
 /* tablet y celular: menu hamburguesa.
-   El 1180px tiene que ser igual al de matchMedia en js/comun.js.
+   El 1340px tiene que ser igual al de matchMedia en js/comun.js.
    La clase "js" la pone js/tema.js, asi sin JavaScript el menu se queda visible. */
-@media (max-width: 1180px) {
+@media (max-width: 1340px) {
     .btn-menu {
         display: inline-flex;
     }

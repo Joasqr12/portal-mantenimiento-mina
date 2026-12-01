@@ -49,8 +49,8 @@ const Portal = (function () {
             }
         });
 
-        // el 1181 va con el max-width 1180px del css
-        window.matchMedia('(min-width: 1181px)').addEventListener('change', function (m) {
+        // el 1341 va con el max-width 1340px del css
+        window.matchMedia('(min-width: 1341px)').addEventListener('change', function (m) {
             if (m.matches) {
                 abrirCerrar(false);
             }
