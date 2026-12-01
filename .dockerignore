@@ -1,0 +1,9 @@
+.git
+.gitignore
+.gitattributes
+.dockerignore
+Dockerfile
+.railwayignore
+README.md
+documentacion
+php/conexion_hosting.php
