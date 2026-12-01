@@ -14,4 +14,5 @@ $tituloPagina = $tituloPagina ?? 'Portal';
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rajdhani:wght@500;600;700&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;display=swap">
 
     <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/chatbot.css">
     <script src="js/tema.js"></script>
