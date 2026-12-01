@@ -32,7 +32,7 @@ if ($esAdmin) {
     <div class="marca">
         <span class="marca-logo"><span class="material-symbols-outlined" aria-hidden="true">engineering</span></span>
         <div>
-            <p class="etiqueta">APF3 · GESTIÓN DE MANTENIMIENTO MINA</p>
+            <p class="etiqueta">AVANCE FINAL · GESTIÓN DE MANTENIMIENTO MINA</p>
             <h1>Portal de Mantenimiento</h1>
         </div>
     </div>
