@@ -8,7 +8,7 @@ require_once 'php/filtros_reportes.php';    // $estadosReporte, filtros, $where 
 $tituloPagina = 'Reportes';
 $paginaActual = 'reportes';
 
-// Token para los formularios que cambian el estado de un reporte (protección CSRF)
+// Token para registrar un reporte y para cambiar su estado (protección CSRF)
 $token = tokenCsrf();
 
 // Equipos para el select (salen de la BD, no de una lista fija)
@@ -84,6 +84,7 @@ $esError = isset($_GET['error']) && $aviso !== '';
             <p>Técnico: <strong><?= htmlspecialchars($_SESSION['nombre']) ?></strong></p>
 
             <form id="reporteForm" class="formulario" method="POST" action="php/guardar_reporte.php" data-validar>
+                <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
                 <label>Equipo
                     <select name="equipo_id" required>
                         <option value="">Seleccione</option>

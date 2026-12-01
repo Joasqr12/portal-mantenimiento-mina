@@ -1,10 +1,12 @@
 // Asistente del portal: burbuja abajo a la derecha que abre un chat.
 // Envía la pregunta a php/chatbot.php y muestra la respuesta (texto, enlaces y sugerencias).
 // Se carga en php/pie.php, así aparece en todas las páginas con sesión iniciada.
-// La conversación se guarda en sessionStorage (se borra al cerrar el navegador).
+// La conversación se guarda en sessionStorage y vale solo para el inicio de sesión actual:
+// comun.js la borra en el login, y si cambió la sesión (data-sesion) se descarta.
 (function () {
     const CLAVE_HISTORIAL = 'chatbot_historial';
     const MAX_GUARDADOS = 40;
+    const SESION = document.currentScript.dataset.sesion;
 
     // --- estructura del chat ---
     const boton = document.createElement('button');
@@ -50,8 +52,12 @@
     // --- historial en sessionStorage (si el navegador lo bloquea, el chat funciona igual) ---
     function leerHistorial() {
         try {
-            const datos = JSON.parse(sessionStorage.getItem(CLAVE_HISTORIAL) || '[]');
-            return Array.isArray(datos) ? datos : [];
+            const datos = JSON.parse(sessionStorage.getItem(CLAVE_HISTORIAL) || '{}');
+            if (datos.sesion === SESION && Array.isArray(datos.mensajes)) {
+                return datos.mensajes;
+            }
+            sessionStorage.removeItem(CLAVE_HISTORIAL);   // era de otro inicio de sesión
+            return [];
         } catch (e) {
             return [];
         }
@@ -59,7 +65,7 @@
 
     function guardarHistorial(historial) {
         try {
-            sessionStorage.setItem(CLAVE_HISTORIAL, JSON.stringify(historial.slice(-MAX_GUARDADOS)));
+            sessionStorage.setItem(CLAVE_HISTORIAL, JSON.stringify({ sesion: SESION, mensajes: historial.slice(-MAX_GUARDADOS) }));
         } catch (e) {
             // sin almacenamiento: no se recuerda la conversación
         }

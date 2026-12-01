@@ -2,6 +2,7 @@
 // Cambia la contraseña del usuario que inició sesión (formulario de perfil.php)
 session_start();
 require_once 'conexion.php';
+require_once 'equipos_funciones.php';   // tokenValido()
 
 // Solo usuarios con sesión iniciada
 if (!isset($_SESSION['usuario_id'])) {
@@ -12,6 +13,12 @@ if (!isset($_SESSION['usuario_id'])) {
 // Solo por POST (las contraseñas nunca van en la URL)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../perfil.php');
+    exit;
+}
+
+// Código secreto de la sesión (protección CSRF): otra página no puede enviar el formulario
+if (!tokenValido($_POST['token'] ?? null)) {
+    header('Location: ../perfil.php?error=sin_permiso');
     exit;
 }
 

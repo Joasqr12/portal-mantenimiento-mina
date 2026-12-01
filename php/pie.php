@@ -12,5 +12,6 @@
 <script src="js/validacion.js"></script>
 <script src="js/comun.js"></script>
 <?php if (isset($_SESSION['usuario_id'])): ?>
-<script src="js/chatbot.js"></script>
+<!-- data-sesion cambia en cada inicio de sesión: así el chat no muestra la conversación de otro usuario -->
+<script src="js/chatbot.js" data-sesion="<?= substr(hash('sha256', session_id()), 0, 16) ?>"></script>
 <?php endif; ?>
